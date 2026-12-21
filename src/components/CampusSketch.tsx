@@ -72,7 +72,7 @@ export function HonggBlock({ x, base, width = 102, height = 96 }: { x: number; b
 }
 
 /** A round tree on a stem, with a light wash in its crown. */
-function Tree({ x, size = 1 }: { x: number; size?: number }) {
+export function Tree({ x, size = 1 }: { x: number; size?: number }) {
   const r = 13 * size;
   const crown = `M${x - r} ${150 - 26 * size} a${r} ${r * 0.9} 0 1 1 ${r * 2} 0 a${r} ${r * 0.6} 0 0 1 ${-r * 2} 0`;
   return (
@@ -85,7 +85,7 @@ function Tree({ x, size = 1 }: { x: number; size?: number }) {
 }
 
 /** The main building's east front, as seen from the Polyterrasse: long wings, the raised centre with arched windows, and the dome. */
-function MainBuilding() {
+export function MainBuilding() {
   return (
     <g>
       <rect x={40} y={86} width={380} height={64} {...WASH} />

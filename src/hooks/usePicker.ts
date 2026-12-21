@@ -5,11 +5,14 @@ import type { Filters, PriceRole } from "@/lib/menu";
 import { fetchPickerEnabled, requestPicks, type PickerOutcome } from "@/lib/picker";
 
 /**
- * Whether the server has the picker switched on. False until the answer is in, so the ask field never flashes.
- * A check that fails is tried again (once now, then whenever the page comes back into view) instead of counting as off.
+ * Whether the server has the picker switched on. Counted as on while the answer is still coming, because it almost
+ * always is: the page opens straight on the ask field instead of flashing the plain layout first. A check that fails
+ * is tried again (once now, then whenever the page comes back into view) and counts as off until it succeeds.
  */
-export const usePickerEnabled = (): boolean =>
-  useQuery({ queryKey: ["picker-enabled"], queryFn: () => fetchPickerEnabled(), staleTime: Infinity, retry: 1 }).data ?? false;
+export const usePickerEnabled = (): boolean => {
+  const check = useQuery({ queryKey: ["picker-enabled"], queryFn: () => fetchPickerEnabled(), staleTime: Infinity, retry: 1 });
+  return check.isPending || check.data === true;
+};
 
 export type PickerState =
   | { status: "idle" }

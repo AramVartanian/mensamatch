@@ -7,6 +7,7 @@ import { TransitionLink } from "./TransitionLink";
 import { useI18n } from "@/hooks/useI18n";
 import { CODE_URL, LEGI_URL, MAKER_LINKEDIN_URL, MAKER_NAME, MAKER_SITE_URL, SUGGEST_URL } from "@/lib/site";
 
+const PILL_GHOST = "pill gap-2 whitespace-nowrap bg-white/10 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-white/20";
 const BAR_LINK = "inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-sm text-white/75 transition-colors hover:text-white";
 
 function OutLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
@@ -42,7 +43,7 @@ const SiteFooter = () => {
                 <span className="sr-only">, {t.opensNewTab}</span>
               </span>
             </a>
-            <TransitionLink to="/how-it-works" className="pill gap-2 whitespace-nowrap bg-white/10 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-white/20">
+            <TransitionLink to="/how-it-works" className={PILL_GHOST}>
               <span>{t.techNav}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </TransitionLink>
@@ -52,6 +53,23 @@ const SiteFooter = () => {
         <div data-pixel-avoid className="self-start lg:pt-3">
           <h2 className="text-xl font-medium">{t.aboutTitle}</h2>
           <p className="mt-3 max-w-[46ch] text-pretty text-white/75">{t.aboutBody(MAKER_NAME)}</p>
+          {/* Where to find the maker; the pill pads its last child, so the hidden "new tab" note sits inside the label. */}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href={MAKER_SITE_URL} target="_blank" rel="noopener noreferrer" className={PILL_GHOST}>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <span>
+                aram-site.vercel.app
+                <span className="sr-only">, {t.opensNewTab}</span>
+              </span>
+            </a>
+            <a href={MAKER_LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className={PILL_GHOST}>
+              <LinkedInMark className="h-4 w-4" />
+              <span>
+                LinkedIn
+                <span className="sr-only">, {t.opensNewTab}</span>
+              </span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -75,18 +93,6 @@ const SiteFooter = () => {
               <OutLink href={CODE_URL} className={BAR_LINK}>
                 <GitHubMark className="h-4 w-4" />
                 GitHub
-              </OutLink>
-            </li>
-            <li>
-              <OutLink href={MAKER_SITE_URL} className={BAR_LINK}>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                aram-site.vercel.app
-              </OutLink>
-            </li>
-            <li>
-              <OutLink href={MAKER_LINKEDIN_URL} className={BAR_LINK}>
-                <LinkedInMark className="h-4 w-4" />
-                LinkedIn
               </OutLink>
             </li>
           </ul>
