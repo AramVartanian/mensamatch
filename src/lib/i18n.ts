@@ -14,14 +14,13 @@ const plural = (count: number, one: string, many: string): string => `${count} $
 const en = {
   locale: "en-GB",
   pageTitle: "MensaMatch: today's menus at the ETH mensas",
-  madeBy: (maker: string) => `Built by ${maker}`,
   opensGithub: "(opens GitHub in a new tab)",
   signOff: "Enjoy your lunch.",
   codeOnGitHub: "The code on GitHub",
   aboutTitle: "Hi, I'm Aram.",
   aboutBody: (maker: string) => `I'm ${maker}, a computer science student at ETH, and I built MensaMatch myself: every ETH mensa menu for the day on one page, with an AI that picks from it when you cannot decide.`,
   suggest: "Suggest an improvement",
-  makerLinks: "Made by Aram Vartanian",
+  personalSite: "Personal website",
   opensNewTab: "(opens in a new tab)",
   language: "Language",
 
@@ -200,14 +199,13 @@ export type Messages = typeof en;
 const de: Messages = {
   locale: "de-CH",
   pageTitle: "MensaMatch: die heutigen Menüs der ETH-Mensen",
-  madeBy: (maker) => `Gebaut von ${maker}`,
   opensGithub: "(öffnet GitHub in einem neuen Tab)",
   signOff: "En Guete!",
   codeOnGitHub: "Der Code auf GitHub",
   aboutTitle: "Hi, ich bin Aram.",
   aboutBody: (maker) => `Ich bin ${maker}, Informatikstudent an der ETH, und habe MensaMatch selbst gebaut: alle ETH-Mensamenüs des Tages auf einer Seite, mit einer KI, die daraus wählt, wenn du dich nicht entscheiden kannst.`,
   suggest: "Verbesserung vorschlagen",
-  makerLinks: "Gemacht von Aram Vartanian",
+  personalSite: "Persönliche Website",
   opensNewTab: "(öffnet in einem neuen Tab)",
   language: "Sprache",
 

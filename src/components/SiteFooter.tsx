@@ -8,14 +8,16 @@ import { useI18n } from "@/hooks/useI18n";
 import { CODE_URL, LEGI_URL, MAKER_LINKEDIN_URL, MAKER_NAME, MAKER_SITE_URL, SUGGEST_URL } from "@/lib/site";
 
 const PILL_GHOST = "pill gap-2 whitespace-nowrap bg-white/10 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-white/20";
-const BAR_LINK = "inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-sm text-white/75 transition-colors hover:text-white";
-
-function OutLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+/** A pill that opens in a new tab. The pill pads its last child, so the hidden "new tab" note sits inside the label. */
+function OutPill({ href, icon, label }: { href: string; icon: ReactNode; label: string }) {
   const { t } = useI18n();
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
-      {children}
-      <span className="sr-only">, {t.opensNewTab}</span>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={PILL_GHOST}>
+      {icon}
+      <span>
+        {label}
+        <span className="sr-only">, {t.opensNewTab}</span>
+      </span>
     </a>
   );
 }
@@ -53,51 +55,17 @@ const SiteFooter = () => {
         <div data-pixel-avoid className="self-start lg:pt-3">
           <h2 className="text-xl font-medium">{t.aboutTitle}</h2>
           <p className="mt-3 max-w-[46ch] text-pretty text-white/75">{t.aboutBody(MAKER_NAME)}</p>
-          {/* Where to find the maker; the pill pads its last child, so the hidden "new tab" note sits inside the label. */}
+          {/* Where to find the maker and the code, and where ideas go. */}
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href={MAKER_SITE_URL} target="_blank" rel="noopener noreferrer" className={PILL_GHOST}>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              <span>
-                aram-site.vercel.app
-                <span className="sr-only">, {t.opensNewTab}</span>
-              </span>
-            </a>
-            <a href={MAKER_LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className={PILL_GHOST}>
-              <LinkedInMark className="h-4 w-4" />
-              <span>
-                LinkedIn
-                <span className="sr-only">, {t.opensNewTab}</span>
-              </span>
-            </a>
+            <OutPill href={MAKER_SITE_URL} icon={<ArrowUpRight className="h-4 w-4" aria-hidden="true" />} label={t.personalSite} />
+            <OutPill href={MAKER_LINKEDIN_URL} icon={<LinkedInMark className="h-4 w-4" />} label="LinkedIn" />
+            <OutPill href={CODE_URL} icon={<GitHubMark className="h-4 w-4" />} label="GitHub" />
+            <OutPill href={SUGGEST_URL} icon={<MessageSquarePlus className="h-4 w-4" aria-hidden="true" />} label={t.suggest} />
           </div>
         </div>
       </div>
 
-      <CampusSketch className="mx-auto block max-w-6xl px-4 text-white/30 sm:px-10 lg:px-16" />
-
-      {/* The bar: who made it on the left, where to find more on the right; on a phone the links wrap under the name. */}
-      <div className="border-t border-white/15">
-        <div data-pixel-avoid className="mx-auto flex max-w-6xl flex-col gap-x-8 gap-y-1 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-16">
-          <OutLink href={MAKER_SITE_URL} className="group inline-flex min-h-11 items-center gap-2 self-start whitespace-nowrap text-sm font-medium text-white sm:self-auto">
-            {t.madeBy(MAKER_NAME)}
-            <ArrowUpRight className="h-4 w-4 text-white/60 transition-transform [transition-duration:var(--dur-medium)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" aria-hidden="true" />
-          </OutLink>
-          <ul className="flex flex-wrap items-center gap-x-6">
-            <li>
-              <OutLink href={SUGGEST_URL} className={BAR_LINK}>
-                <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-                {t.suggest}
-              </OutLink>
-            </li>
-            <li>
-              <OutLink href={CODE_URL} className={BAR_LINK}>
-                <GitHubMark className="h-4 w-4" />
-                GitHub
-              </OutLink>
-            </li>
-          </ul>
-        </div>
-      </div>
+      <CampusSketch className="mx-auto block max-w-6xl px-4 pb-6 text-white/30 sm:px-10 lg:px-16" />
     </footer>
   );
 };
