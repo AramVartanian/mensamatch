@@ -1,11 +1,11 @@
-import { ArrowRight, ArrowUpRight, IdCard, MessageSquarePlus, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, IdCard, MessageSquarePlus } from "lucide-react";
 import type { ReactNode } from "react";
 import { GitHubMark, LinkedInMark } from "./BrandIcons";
 import { CampusSketch } from "./CampusSketch";
 import { PixelGround } from "./PixelGround";
 import { TransitionLink } from "./TransitionLink";
 import { useI18n } from "@/hooks/useI18n";
-import { CODE_URL, IS_REPO_PUBLIC, LEGI_URL, MAKER_LINKEDIN_URL, MAKER_NAME, MAKER_SITE_URL, PROJECT_REPO_URL, SITE_NAME, SUGGEST_URL } from "@/lib/site";
+import { CODE_URL, LEGI_URL, MAKER_LINKEDIN_URL, MAKER_NAME, MAKER_SITE_URL, SUGGEST_URL } from "@/lib/site";
 
 const BAR_LINK = "inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-sm text-white/75 transition-colors hover:text-white";
 
@@ -52,7 +52,6 @@ const SiteFooter = () => {
         <div data-pixel-avoid className="self-start lg:pt-3">
           <h2 className="text-xl font-medium">{t.aboutTitle}</h2>
           <p className="mt-3 max-w-[46ch] text-pretty text-white/75">{t.aboutBody(MAKER_NAME)}</p>
-          <p className="mt-3 max-w-[46ch] text-pretty text-sm text-white/55">{t.footer(SITE_NAME)}</p>
         </div>
       </div>
 
@@ -72,14 +71,6 @@ const SiteFooter = () => {
                 {t.suggest}
               </OutLink>
             </li>
-            {IS_REPO_PUBLIC && (
-              <li>
-                <OutLink href={PROJECT_REPO_URL} className={BAR_LINK}>
-                  <Star className="h-4 w-4" aria-hidden="true" />
-                  {t.starOnGitHub}
-                </OutLink>
-              </li>
-            )}
             <li>
               <OutLink href={CODE_URL} className={BAR_LINK}>
                 <GitHubMark className="h-4 w-4" />

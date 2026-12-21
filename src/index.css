@@ -229,6 +229,8 @@
   .pill > svg, .pill > .pill-icon { --edge: var(--icon-edge); flex: none; }
   .pill > :first-child { margin-inline-start: var(--edge); }
   .pill > :last-child { margin-inline-end: var(--edge); }
+  /* a link's hidden "opens in a new tab" text comes last: the gap goes to the visible item before it */
+  .pill > :has(+ .sr-only:last-child) { margin-inline-end: var(--edge); }
   @media (max-width: 639px) { .pill { --h: 2.75rem; } }
 }
 

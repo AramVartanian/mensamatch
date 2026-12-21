@@ -6,7 +6,7 @@ Every ETH mensa menu for the day on one page, with an AI that picks from it when
 
 Each dish shows its photo, counter, allergens and price for students, staff or guests. Filter by diet, campus, price and allergens, or type what you feel like ("meat near HG", "vegan under 8 francs") and get up to three picks from that day's real menu. Share a dish with friends as a link and a picture.
 
-Built by [Aram Vartanian](https://aram-site.vercel.app). MensaMatch is finished: it does what it set out to do. Ideas and bug reports are welcome as [issues](../../issues), and you are free to fork it.
+Built by [Aram Vartanian](https://aram-site.vercel.app). MensaMatch is finished: it does what it set out to do. Ideas and bug reports are welcome as [issues](../../issues). The code is public to read; all rights are reserved.
 
 ## How the AI picker is tested
 
@@ -51,10 +51,6 @@ npm run eval:picker
 
 `eval:picker` runs the 29 wishes above against the live model and needs a key; it costs a few cents.
 
-## A natural next step for a fork
-
-Adding the UZH mensas. Their menus are run by ZFV and need an API key from them; the code already reads `ZFV_API_KEY` if you have one.
-
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Menu data and dish photos belong to ETH Zurich and its caterers.
+All rights reserved, see [LICENSE](LICENSE). You may read the code; you may not copy, modify, redistribute or run your own copy of it without written permission. Menu data and dish photos belong to ETH Zurich and its caterers.

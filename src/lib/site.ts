@@ -17,5 +17,3 @@ export const IS_REPO_PUBLIC = true;
 export const CODE_URL = IS_REPO_PUBLIC ? PROJECT_REPO_URL : MAKER_GITHUB_URL;
 /** Where ideas and bug reports go: a GitHub issue once the code is public, until then a message on LinkedIn. */
 export const SUGGEST_URL = IS_REPO_PUBLIC ? `${PROJECT_REPO_URL}/issues/new` : MAKER_LINKEDIN_URL;
-/** Anyone can take the code and run their own copy. */
-export const FORK_URL = `${PROJECT_REPO_URL}/fork`;

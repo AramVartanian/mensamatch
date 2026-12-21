@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { ArrowLeft, ChevronDown, GitFork, MessageSquarePlus } from "lucide-react";
+import { ArrowLeft, ChevronDown, MessageSquarePlus } from "lucide-react";
 import { HgDrawing } from "@/components/HgDrawing";
 import { MenuTrip } from "@/components/MenuTrip";
 import { PixelGround } from "@/components/PixelGround";
@@ -7,7 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { TopBar } from "@/components/TopBar";
 import { TransitionLink } from "@/components/TransitionLink";
 import { useI18n } from "@/hooks/useI18n";
-import { FORK_URL, IS_REPO_PUBLIC, MAKER_LINKEDIN_URL, MAKER_NAME, SUGGEST_URL } from "@/lib/site";
+import { MAKER_LINKEDIN_URL, MAKER_NAME, SUGGEST_URL } from "@/lib/site";
 
 const PILL_DARK = "pill gap-2 whitespace-nowrap bg-foreground text-sm font-medium text-background transition-colors hover:bg-foreground/85";
 const PILL_LIGHT = "pill gap-2 whitespace-nowrap bg-tint text-sm font-medium transition-colors hover:bg-tint/70";
@@ -117,16 +117,9 @@ const Technical = () => {
                 <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
                 <span>{t.suggest}</span>
               </OutLink>
-              {IS_REPO_PUBLIC ? (
-                <OutLink href={FORK_URL} className={PILL_LIGHT}>
-                  <GitFork className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.forkIt}</span>
-                </OutLink>
-              ) : (
-                <OutLink href={MAKER_LINKEDIN_URL} className={PILL_LIGHT}>
-                  <span>{t.getInTouch}</span>
-                </OutLink>
-              )}
+              <OutLink href={MAKER_LINKEDIN_URL} className={PILL_LIGHT}>
+                <span>{t.getInTouch}</span>
+              </OutLink>
             </div>
           </Row>
         </div>
