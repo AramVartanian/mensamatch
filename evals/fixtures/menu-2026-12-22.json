@@ -1,0 +1,364 @@
+{
+ "date": "2026-12-22",
+ "meals": [
+  {
+   "encoded_meal_code": "RU-RU-5898",
+   "availability_date": "2026-12-22",
+   "name": "Rice Up! Bowl",
+   "location": "Rice Up!",
+   "campus": "Hönggerberg",
+   "university": "ETH",
+   "price_student": 8.9,
+   "price_staff": 13.9,
+   "price_extern": 14.9,
+   "dietary": [],
+   "description": "Jasmine Rice | Poulet-Bällchen | Broccoli | Grünes Curry | Asia Krautsalat | Kräutersalat | Saison Topping",
+   "availability": "11:00 - 14:00",
+   "category": "Rice Up! Bowl",
+   "allergens": [
+    "Krebstiere",
+    "Fisch",
+    "Soja",
+    "Schalenfrüchte",
+    "Sellerie"
+   ],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/71789?client-id=ethz-wcms",
+   "place": {
+    "features": [
+     "terrace",
+     "takeAway"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "HIT",
+    "floor": "E"
+   }
+  },
+  {
+   "encoded_meal_code": "RU-TC-147e",
+   "availability_date": "2026-12-22",
+   "name": "Tofu Cashew Bowl",
+   "location": "Rice Up!",
+   "campus": "Hönggerberg",
+   "university": "ETH",
+   "price_student": 9.9,
+   "price_staff": 14.9,
+   "price_extern": 15.9,
+   "dietary": [
+    "vegan",
+    "vegetarian"
+   ],
+   "description": "Roter Reis | Marinierter Tofu | Saison Gemüse | Satay Sauce | Asia Krautsalat | Kräutersalat | Saison Topping",
+   "availability": "11:00 - 14:00",
+   "category": " Tofu Cashew Bowl",
+   "allergens": [
+    "Erdnüsse",
+    "Soja"
+   ],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/71790?client-id=ethz-wcms",
+   "place": {
+    "features": [
+     "terrace",
+     "takeAway"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "HIT",
+    "floor": "E"
+   }
+  },
+  {
+   "encoded_meal_code": "RU-CS-3096",
+   "availability_date": "2026-12-22",
+   "name": "Chicken Satay Bowl",
+   "location": "Rice Up!",
+   "campus": "Hönggerberg",
+   "university": "ETH",
+   "price_student": 10.9,
+   "price_staff": 15.9,
+   "price_extern": 16.9,
+   "dietary": [],
+   "description": "Reisnudeln |Gegrilltes Poulet Satay |Grüne Bohnen |Rotes Curry |Asia Krautsalat |Kräutersalat |Thai Chilli",
+   "availability": "11:00 - 14:00",
+   "category": "Chicken Satay Bowl",
+   "allergens": [
+    "Krebstiere",
+    "Fisch",
+    "Erdnüsse",
+    "Soja",
+    "Schalenfrüchte",
+    "Weichtiere"
+   ],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/71791?client-id=ethz-wcms",
+   "place": {
+    "features": [
+     "terrace",
+     "takeAway"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "HIT",
+    "floor": "E"
+   }
+  },
+  {
+   "encoded_meal_code": "RU-PB-6315",
+   "availability_date": "2026-12-22",
+   "name": "Planted Bowl",
+   "location": "Rice Up!",
+   "campus": "Hönggerberg",
+   "university": "ETH",
+   "price_student": 10.9,
+   "price_staff": 15.9,
+   "price_extern": 16.9,
+   "dietary": [
+    "vegan",
+    "vegetarian"
+   ],
+   "description": "Salatmischung | Planted Chicken Teriyaki | Sweet Corn | Tamarinden Sauce| Asia Kräutersalat | Erdnüsse",
+   "availability": "11:00 - 14:00",
+   "category": "Planted Bowl",
+   "allergens": [
+    "Erdnüsse",
+    "Sesam",
+    "Sulfite"
+   ],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/71792?client-id=ethz-wcms",
+   "place": {
+    "features": [
+     "terrace",
+     "takeAway"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "HIT",
+    "floor": "E"
+   }
+  },
+  {
+   "encoded_meal_code": "RU-GS-73f0",
+   "availability_date": "2026-12-22",
+   "name": "Grilled Shrimps Bowl",
+   "location": "Rice Up!",
+   "campus": "Hönggerberg",
+   "university": "ETH",
+   "price_student": 11.9,
+   "price_staff": 16.9,
+   "price_extern": 17.9,
+   "dietary": [],
+   "description": "Jasmine Rice | Grilled Shrimps | Broccoli | rotes Curry | Asia Krautsalat | Kräutersalat | Puffed Rice",
+   "availability": "11:00 - 14:00",
+   "category": "Grilled Shrimps",
+   "allergens": [
+    "Krebstiere",
+    "Fisch",
+    "Soja",
+    "Weichtiere"
+   ],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/71793?client-id=ethz-wcms",
+   "place": {
+    "features": [
+     "terrace",
+     "takeAway"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "HIT",
+    "floor": "E"
+   }
+  },
+  {
+   "encoded_meal_code": "MP-G-10e4",
+   "availability_date": "2026-12-22",
+   "name": "Panang Tofu Curry",
+   "location": "Mensa Polyterrasse",
+   "campus": "Zentrum",
+   "university": "ETH",
+   "price_student": 7,
+   "price_staff": 11.5,
+   "price_extern": 14.5,
+   "dietary": [
+    "vegan",
+    "vegetarian"
+   ],
+   "description": "Tofu | Panang Curry | Asiagemüse | Jasminreis | Bambussprossen",
+   "availability": "11:15 - 13:30",
+   "category": "GARDEN",
+   "allergens": [
+    "Soja",
+    "Sellerie"
+   ],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/80516?client-id=ethz-wcms",
+   "nutrition": {
+    "kcal": 123,
+    "protein": 4,
+    "fat": 5.2,
+    "carbs": 15,
+    "sugar": 1,
+    "salt": 0.98
+   },
+   "place": {
+    "features": [
+     "terrace",
+     "dinner"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "Schweizer Lunch-Check",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "MM",
+    "floor": "B"
+   }
+  },
+  {
+   "encoded_meal_code": "MP-H-3b2b",
+   "availability_date": "2026-12-22",
+   "name": "Panang Chicken Curry",
+   "location": "Mensa Polyterrasse",
+   "campus": "Zentrum",
+   "university": "ETH",
+   "price_student": 8.5,
+   "price_staff": 12.5,
+   "price_extern": 15.5,
+   "dietary": [],
+   "description": "Poulet | Panang Curry | Asiagemüse | Jasminreis | Bambussprossen",
+   "availability": "11:15 - 13:30",
+   "category": "HOME",
+   "allergens": [
+    "Soja",
+    "Sellerie"
+   ],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/80517?client-id=ethz-wcms",
+   "nutrition": {
+    "kcal": 119,
+    "protein": 4.8,
+    "fat": 4.4,
+    "carbs": 15,
+    "sugar": 0.9,
+    "salt": 0.95
+   },
+   "place": {
+    "features": [
+     "terrace",
+     "dinner"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "Schweizer Lunch-Check",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "MM",
+    "floor": "B"
+   }
+  },
+  {
+   "encoded_meal_code": "FM-FI-5fc8",
+   "availability_date": "2026-12-22",
+   "name": "Salat Buffet",
+   "location": "FUSION meal",
+   "campus": "Hönggerberg",
+   "university": "ETH",
+   "price_student": 2.5,
+   "price_staff": 2.9,
+   "price_extern": 3.4,
+   "price_unit": "100g",
+   "dietary": [
+    "vegan",
+    "vegetarian"
+   ],
+   "description": "Frisches Salatangebot mit saisonalen und regionalen Spezialitäten",
+   "availability": "11:00 - 14:00",
+   "category": "FRESH ISLAND",
+   "allergens": [],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/80554?client-id=ethz-wcms",
+   "place": {
+    "features": [
+     "terrace",
+     "takeAway"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "HCI",
+    "floor": "E"
+   }
+  },
+  {
+   "encoded_meal_code": "FM-PK-169c",
+   "availability_date": "2026-12-22",
+   "name": "Protein Buffet",
+   "location": "FUSION meal",
+   "campus": "Hönggerberg",
+   "university": "ETH",
+   "price_student": 2.5,
+   "price_staff": 2.9,
+   "price_extern": 3.4,
+   "price_unit": "100g",
+   "dietary": [
+    "vegan",
+    "vegetarian"
+   ],
+   "description": "Kreiere Dir Deinen eigenen Protein-Teller Frisch, ausgewogen und sättigend",
+   "availability": "11:00 - 14:00",
+   "category": "POWER KITCHEN",
+   "allergens": [],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/80555?client-id=ethz-wcms",
+   "place": {
+    "features": [
+     "terrace",
+     "takeAway"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "HCI",
+    "floor": "E"
+   }
+  },
+  {
+   "encoded_meal_code": "FM-G-408f",
+   "availability_date": "2026-12-22",
+   "name": "Warmes Buffet",
+   "location": "FUSION meal",
+   "campus": "Hönggerberg",
+   "university": "ETH",
+   "price_student": 2.5,
+   "price_staff": 2.9,
+   "price_extern": 3.4,
+   "price_unit": "100g",
+   "dietary": [
+    "vegetarian"
+   ],
+   "description": "Alle nationalen und internationalen Klassiker mit saisonalem Gemüse",
+   "availability": "11:00 - 14:00",
+   "category": "GLOBETROTTER",
+   "allergens": [],
+   "image_url": "https://idapps.ethz.ch/cookpit-pub-services/v1/images/80556?client-id=ethz-wcms",
+   "place": {
+    "features": [
+     "terrace",
+     "takeAway"
+    ],
+    "payments": [
+     "TWINT Mobile App",
+     "NFC fähige Kreditkarten"
+    ],
+    "building": "HCI",
+    "floor": "E"
+   }
+  }
+ ]
+}

@@ -1,0 +1,277 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Design tokens. Colours are OKLCH triplets (lightness chroma hue) so Tailwind can add alpha.
+  The look: a very light blue-grey ground, white surfaces that rise on hover, near-black ink.
+  Greys carry the hue of the hero's blue.
+*/
+@layer base {
+  :root {
+    --background: 0.977 0.004 250;
+    --foreground: 0.18 0.012 258;
+
+    --card: 1 0 0;
+    --card-foreground: 0.18 0.012 258;
+    --popover: 1 0 0;
+    --popover-foreground: 0.18 0.012 258;
+
+    /* Primary actions are ink: the page has no accent colour. */
+    --primary: 0.18 0.012 258;
+    --primary-foreground: 1 0 0;
+    /* A light grey surface behind the picker's choices. */
+    --tint: 0.945 0.011 252;
+
+    --secondary: 0.95 0.006 252;
+    --secondary-foreground: 0.18 0.012 258;
+    --muted: 0.95 0.006 252;
+    --muted-foreground: 0.47 0.014 258;
+    --accent: 0.94 0.02 252;
+    --accent-foreground: 0.18 0.012 258;
+
+    --destructive: 0.52 0.19 27;
+    --destructive-foreground: 1 0 0;
+
+    /* Lines are ink at low alpha, so they sit right on white and on the tint. */
+    --line-alpha: 0.13;
+    --input-alpha: 0.3;
+    --ring: 0.18 0.012 258;
+
+    --radius: 0.375rem;
+
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    /* For things that slide to a new place: a quick start and a long, soft landing, with no bounce. */
+    --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+    --dur-fast: 120ms;
+    --dur-medium: 240ms;
+    --dur-slide: 420ms;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Anchors land below the sticky controls. */
+    scroll-padding-top: 9rem;
+    scrollbar-color: oklch(var(--foreground) / 0.28) transparent;
+    scrollbar-width: thin;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "kern", "liga";
+    caret-color: oklch(var(--primary));
+  }
+
+  ::selection {
+    background: oklch(var(--foreground) / 0.14);
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 0.06em;
+  }
+
+  :focus-visible {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Prices, counts and times line up in columns. */
+  .nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Opens and closes a region by animating a grid row from nothing to its natural height. */
+  .reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--dur-medium) var(--ease-out);
+  }
+
+  .reveal[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+
+  .reveal > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .arrive {
+    animation: arrive var(--dur-medium) var(--ease-out) both;
+  }
+
+  .pick-card {
+    animation: bar-to-card var(--dur-slide) var(--ease-glide) both;
+  }
+  .pick-card-content {
+    animation: card-content-in var(--dur-medium) var(--ease-out) 120ms both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pick-card,
+    .pick-card-content {
+      animation: none;
+    }
+  }
+
+  /* Menus and popovers: a short fade and drop from the button that opened them, a quicker fade out. */
+  .floating {
+    transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-popover-content-transform-origin, top left));
+  }
+
+  .floating[data-state="open"] {
+    animation: float-in var(--dur-medium) var(--ease-out) both;
+  }
+
+  .floating[data-state="closed"] {
+    animation: float-out var(--dur-fast) ease-in both;
+  }
+
+  .loading-line {
+    @apply rounded-sm bg-muted;
+    animation: breathe 1.4s ease-in-out infinite;
+  }
+}
+
+/* The ask bar opens into the pick card: the white shape grows from the bar's height to the card's. */
+@keyframes bar-to-card {
+  from {
+    clip-path: inset(calc(50% - 1.75rem) 0 round 1.75rem);
+  }
+  to {
+    clip-path: inset(0 round 1.5rem);
+  }
+}
+
+@keyframes card-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@keyframes float-out {
+  to {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.98);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Pills (see _standards/pills.md): a real radius from a fixed height, icons concentric with the round end,
+   and text padded a little more to make up for the corners the curve cuts away. */
+@layer components {
+  .pill {
+    --h: 2.5rem;
+    --r: calc(var(--h) / 2);
+    --pad: 0.875rem;
+    --icon: 1rem;
+    --text-edge: calc(var(--pad) + var(--r) * 0.2146);
+    --icon-edge: calc(var(--r) - var(--icon) / 2);
+    display: inline-flex;
+    align-items: center;
+    height: var(--h);
+    padding-inline: 0;
+    border-radius: var(--r);
+  }
+  .pill > * { --edge: var(--text-edge); }
+  .pill > svg, .pill > .pill-icon { --edge: var(--icon-edge); flex: none; }
+  .pill > :first-child { margin-inline-start: var(--edge); }
+  .pill > :last-child { margin-inline-end: var(--edge); }
+  @media (max-width: 639px) { .pill { --h: 2.75rem; } }
+}
+
+/* The hero panel: ETH blue with a soft light from the top and a fine grain, so it reads as printed rather than glowing. */
+@layer components {
+  .hero-ground {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    view-transition-name: hero;
+    background:
+      radial-gradient(38% 70% at 50% -6%, oklch(0.62 0.07 245 / 0.75), transparent 72%),
+      radial-gradient(28% 90% at 22% 10%, oklch(0.52 0.08 250 / 0.55), transparent 70%),
+      radial-gradient(28% 90% at 78% 10%, oklch(0.52 0.08 250 / 0.55), transparent 70%),
+      linear-gradient(180deg in oklch, oklch(0.4 0.07 252), oklch(0.26 0.05 260));
+  }
+  .hero-ground::before,
+  .hero-ground::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+  }
+  .hero-ground::before { background: linear-gradient(180deg, rgb(6 10 24 / 0), rgb(6 10 24 / 0.18)); }
+  .hero-ground::after { background-image: var(--grain); opacity: 0.32; mix-blend-mode: overlay; }
+}
+
+/* Page changes: the pages cross-fade quickly while the shared hero panel reshapes. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-medium);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-group(hero) {
+  animation-duration: var(--dur-slide);
+  animation-timing-function: var(--ease-glide);
+}
+::view-transition-old(hero),
+::view-transition-new(hero) {
+  height: 100%;
+  object-fit: cover;
+}
+

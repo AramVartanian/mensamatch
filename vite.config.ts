@@ -1,0 +1,97 @@
+import type { IncomingMessage } from "node:http";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+import react from "@vitejs/plugin-react-swc";
+import path from "path";
+
+// Server-only env vars the API routes read. Vercel provides them in production;
+// in dev they come from .env.local, which Vite does not expose to server code by itself.
+const SERVER_ENV_KEYS = [
+  "ZFV_API_KEY",
+  "AI_ENABLED",
+  "AI_PROVIDER",
+  "AI_DAILY_LIMIT",
+  "NEBIUS_API_KEY",
+  "NEBIUS_MODEL",
+  "NEBIUS_BASE_URL",
+  "ANTHROPIC_API_KEY",
+  "ANTHROPIC_MODEL",
+  "UPSTASH_REDIS_REST_URL",
+  "UPSTASH_REDIS_REST_TOKEN",
+  "KV_REST_API_URL",
+  "KV_REST_API_TOKEN",
+];
+
+// The Vercel API routes, by path. Each file exports one function per HTTP method.
+const API_ROUTES: Record<string, string> = {
+  "/api/meals": "/api/meals.ts",
+  "/api/recommend": "/api/recommend.ts",
+  "/api/feedback": "/api/feedback.ts",
+};
+const MAX_DEV_BODY_BYTES = 100_000;
+
+const readBody = (req: IncomingMessage): Promise<Buffer> =>
+  new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    req.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_DEV_BODY_BYTES) reject(new Error("request body too large"));
+      else chunks.push(chunk);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
+
+// Serve the Vercel API routes during `npm run dev`
+const apiDevServer = (): Plugin => ({
+  name: "api-dev-server",
+  configureServer(server) {
+    const env = loadEnv(server.config.mode, server.config.root, "");
+    for (const key of SERVER_ENV_KEYS) {
+      if (env[key] && !process.env[key]) process.env[key] = env[key];
+    }
+
+    for (const [route, file] of Object.entries(API_ROUTES)) {
+      server.middlewares.use(route, async (req, res) => {
+        try {
+          const method = req.method ?? "GET";
+          const handler = (await server.ssrLoadModule(file))[method] as ((request: Request) => Response | Promise<Response>) | undefined;
+          if (!handler) {
+            res.statusCode = 405;
+            res.end();
+            return;
+          }
+          const headers = new Headers();
+          for (const [name, value] of Object.entries(req.headers)) {
+            if (typeof value === "string") headers.set(name, value);
+          }
+          const hasBody = method !== "GET" && method !== "HEAD";
+          const response = await handler(
+            new Request(`http://${req.headers.host ?? "localhost"}${req.originalUrl}`, { method, headers, body: hasBody ? await readBody(req) : undefined }),
+          );
+          res.statusCode = response.status;
+          response.headers.forEach((value, key) => res.setHeader(key, value));
+          res.end(await response.text());
+        } catch (error) {
+          server.config.logger.error(`API route ${route} failed: ${error instanceof Error ? error.message : String(error)}`);
+          res.statusCode = 500;
+          res.end();
+        }
+      });
+    }
+  },
+});
+
+// https://vitejs.dev/config/
+export default defineConfig(() => ({
+  server: {
+    host: "::",
+    port: 8080,
+  },
+  plugins: [react(), apiDevServer()],
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+    },
+  },
+}));
