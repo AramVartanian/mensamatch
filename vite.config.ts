@@ -1,7 +1,9 @@
 import type { IncomingMessage } from "node:http";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "path";
+import { SEO_ROUTES, renderPageHtml, sitemapXml } from "./src/lib/seoPages";
 
 // Server-only env vars the API routes read. Vercel provides them in production;
 // in dev they come from .env.local, which Vite does not expose to server code by itself.
@@ -82,13 +84,31 @@ const apiDevServer = (): Plugin => ({
   },
 });
 
+// After the build, give each public page its own HTML head (title, language, canonical, hreflang) and write the sitemap.
+// The plain index.html stays as the fallback for every other address, with the English start page's head.
+const seoPages = (): Plugin => ({
+  name: "seo-pages",
+  apply: "build",
+  async closeBundle() {
+    const outDir = path.resolve(__dirname, "dist");
+    const html = await readFile(path.join(outDir, "index.html"), "utf8");
+    for (const route of SEO_ROUTES) {
+      const file = path.join(outDir, route.file);
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, renderPageHtml(html, route.lang, route.page));
+    }
+    await writeFile(path.join(outDir, "index.html"), renderPageHtml(html, "en", "/"));
+    await writeFile(path.join(outDir, "sitemap.xml"), sitemapXml());
+  },
+});
+
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
   server: {
     host: "::",
     port: 8080,
   },
-  plugins: [react(), apiDevServer()],
+  plugins: [react(), apiDevServer(), seoPages()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

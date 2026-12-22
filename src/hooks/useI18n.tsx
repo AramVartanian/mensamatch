@@ -28,8 +28,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = MESSAGES[lang].pageTitle;
-  }, [lang]);
+    // keep the same titles the built HTML gives crawlers (see lib/seoPages)
+    document.title = rest === "/how-it-works" ? `${MESSAGES[lang].techTitle} | MensaMatch` : MESSAGES[lang].pageTitle;
+  }, [lang, rest]);
 
   const value = useMemo(() => ({ lang, t: MESSAGES[lang], setLang, to }), [lang, setLang, to]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
