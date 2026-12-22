@@ -4,6 +4,7 @@ import { PRICE_ROLES, allergenList, counterName, dishTitle, formatPrice, isPer10
 import { DietMark, type MarkedDiet } from "./DietMark";
 import { isProteinRich } from "@/lib/nutrition";
 import { NutritionChips, NutritionTiles } from "./NutritionFacts";
+import { useBrokenImage } from "@/hooks/useBrokenImage";
 import { useI18n } from "@/hooks/useI18n";
 import { cn } from "@/lib/utils";
 import { dishShareUrl } from "@/lib/share";
@@ -50,12 +51,12 @@ function ProteinMark() {
 
 /** The dish photo in the row. A dish without one, or one whose photo fails to load, keeps a quiet empty square so the rows stay aligned. */
 function DishPhoto({ url }: { url: string | undefined }) {
-  const [isBroken, setIsBroken] = useState(false);
+  const { isBroken, imageProps } = useBrokenImage();
 
   return (
     <span className={cn("block h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24", (!url || isBroken) && "bg-muted")}>
       {url && !isBroken && (
-        <img src={url} alt="" loading="lazy" decoding="async" width={96} height={96} onError={() => setIsBroken(true)} className="h-full w-full object-cover mix-blend-multiply transition-transform [transition-duration:var(--dur-slide)] [transition-timing-function:var(--ease-glide)] group-hover:scale-[1.06]" />
+        <img src={url} alt="" loading="lazy" decoding="async" width={96} height={96} {...imageProps} className="h-full w-full object-cover mix-blend-multiply transition-transform [transition-duration:var(--dur-slide)] [transition-timing-function:var(--ease-glide)] group-hover:scale-[1.06]" />
       )}
     </span>
   );

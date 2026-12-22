@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useBrokenImage } from "@/hooks/useBrokenImage";
 import { useI18n } from "@/hooks/useI18n";
 
 export interface Plate {
@@ -12,7 +12,7 @@ export const MAX_PLATES = 7;
 
 function PlateButton({ plate, onPlate }: { plate: Plate; onPlate(code: string): void }) {
   const { t } = useI18n();
-  const [isBroken, setIsBroken] = useState(false);
+  const { isBroken, imageProps } = useBrokenImage();
   if (isBroken) return null;
   return (
     <li className="[&:nth-child(n+5)]:hidden sm:[&:nth-child(n+5)]:block">
@@ -31,7 +31,7 @@ function PlateButton({ plate, onPlate }: { plate: Plate; onPlate(code: string): 
             decoding="async"
             width={80}
             height={80}
-            onError={() => setIsBroken(true)}
+            {...imageProps}
             className="h-full w-full object-cover transition-transform [transition-duration:var(--dur-slide)] [transition-timing-function:var(--ease-glide)] group-hover:scale-110 group-hover:rotate-6"
           />
         </span>
