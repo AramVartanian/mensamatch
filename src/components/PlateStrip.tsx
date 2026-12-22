@@ -1,5 +1,5 @@
-import { useBrokenImage } from "@/hooks/useBrokenImage";
 import { useI18n } from "@/hooks/useI18n";
+import { usePhoto } from "@/hooks/usePhoto";
 
 export interface Plate {
   code: string;
@@ -12,8 +12,8 @@ export const MAX_PLATES = 7;
 
 function PlateButton({ plate, onPlate }: { plate: Plate; onPlate(code: string): void }) {
   const { t } = useI18n();
-  const { isBroken, imageProps } = useBrokenImage();
-  if (isBroken) return null;
+  const { imageProps } = usePhoto(plate.url, "small");
+  if (!imageProps) return null;
   return (
     <li className="[&:nth-child(n+5)]:hidden sm:[&:nth-child(n+5)]:block">
       <button
@@ -25,13 +25,12 @@ function PlateButton({ plate, onPlate }: { plate: Plate; onPlate(code: string): 
       >
         <span className="block h-16 w-16 overflow-hidden rounded-full bg-white shadow-[0_10px_24px_-8px_rgb(0_0_0/0.45)] ring-1 ring-white/30 sm:h-20 sm:w-20">
           <img
-            src={plate.url}
+            {...imageProps}
             alt=""
             loading="lazy"
             decoding="async"
             width={80}
             height={80}
-            {...imageProps}
             className="h-full w-full object-cover transition-transform [transition-duration:var(--dur-slide)] [transition-timing-function:var(--ease-glide)] group-hover:scale-110 group-hover:rotate-6"
           />
         </span>

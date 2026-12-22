@@ -5,6 +5,7 @@ import { TransitionLink } from "./TransitionLink";
 import { mensaByLocation, mensaPath } from "@/lib/mensas";
 import { mensaAnchor, mensaName, parseServingWindow, servingHours, servingLabel, type MensaGroup, type PriceRole } from "@/lib/menu";
 import { useI18n } from "@/hooks/useI18n";
+import { paymentName } from "@/lib/mensaWords";
 import { cn } from "@/lib/utils";
 
 interface MensaSectionProps {
@@ -21,7 +22,7 @@ interface MensaSectionProps {
 
 /** What ETH lists about a mensa: when it serves, where it is, how to pay and what else it offers. Only lines ETH filled in. */
 export function MensaFacts({ group }: { group: MensaGroup }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const place = group.meals[0]?.place;
   const servingWindow = parseServingWindow(group.availability);
   const hours = servingWindow ? servingHours(servingWindow, t) : group.availability;
@@ -29,7 +30,7 @@ export function MensaFacts({ group }: { group: MensaGroup }) {
   const rows = [
     { label: t.servingTimes, value: hours },
     { label: t.where, value: place?.building ? `${t.buildingFloor(place.building, place.floor)}, ${group.campus}` : group.campus },
-    { label: t.payWith, value: (place?.payments ?? []).join(", ") },
+    { label: t.payWith, value: (place?.payments ?? []).map((payment) => paymentName(payment, lang)).join(", ") },
     { label: t.extras, value: extras.join(", ") },
   ].filter((row) => row.value);
 

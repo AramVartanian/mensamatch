@@ -1,4 +1,4 @@
-// Every piece of page text, in English and German. Dish names, mensa names and allergens stay as the mensas publish them.
+// Every piece of page text, in English and German. Dish and mensa names stay as the mensas publish them; allergens and ways to pay are translated in mensaWords.ts.
 import type { Diet, PriceRole } from "./menu";
 
 export const LANGS = ["en", "de"] as const;

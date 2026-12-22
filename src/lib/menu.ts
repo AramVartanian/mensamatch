@@ -1,7 +1,8 @@
 // Everything the menu page works out from the day's dishes: prices per role, filters, grouping by mensa,
 // the week strip and whether a mensa is serving right now. Pure functions, no React.
 import { z } from "zod";
-import { MESSAGES, type Messages } from "./i18n";
+import { MESSAGES, type Lang, type Messages } from "./i18n";
+import { allergenName } from "./mensaWords";
 import { nutritionSchema } from "./nutrition";
 import { MENSA_FEATURES } from "../../server/eth-facilities";
 
@@ -181,9 +182,9 @@ export const campusesOf = (groups: readonly MensaGroup[]): string[] => [...new S
 export const allergensOf = (meals: readonly Meal[]): string[] =>
   [...new Set(meals.flatMap((meal) => meal.allergens))].sort((a, b) => a.localeCompare(b, "de"));
 
-/** One dish's allergens for its row: alphabetical, once each, and "Milch, Laktose" kept as one item so a comma list stays readable. */
-export const allergenList = (allergens: readonly string[]): string[] =>
-  [...new Set(allergens.map((name) => name.trim().replace(/\s*,\s*/g, "/")).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"));
+/** One dish's allergens for its row, in the visitor's language: alphabetical and once each. */
+export const allergenList = (allergens: readonly string[], lang: Lang): string[] =>
+  [...new Set(allergens.map((name) => allergenName(name, lang)).filter(Boolean))].sort((a, b) => a.localeCompare(b, lang));
 
 /** The counter a dish is served at, in capitals the way ETH signs it. Empty when the mensa gives none or only repeats the dish name. */
 export function counterName(category: string | undefined, dish: string): string {

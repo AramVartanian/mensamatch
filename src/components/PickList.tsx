@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowDown, ThumbsDown, ThumbsUp, UtensilsCrossed, X } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
+import { usePhoto } from "@/hooks/usePhoto";
 import { isProteinRich } from "@/lib/nutrition";
 import { sendPickVote, type Vote } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
@@ -37,12 +38,11 @@ const QUIET_BUTTON = "inline-flex h-11 items-center justify-center gap-2 rounded
 
 /** The dish photo on a soft blue plate. Without one, a quiet fork and knife. */
 function PickPhoto({ url }: { url: string | undefined }) {
-  const [isBroken, setIsBroken] = useState(false);
-  const hasPhoto = !!url && !isBroken;
+  const { imageProps } = usePhoto(url, "large");
   return (
     <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-2xl bg-tint sm:h-40 sm:w-40">
-      {hasPhoto ? (
-        <img src={url} alt="" decoding="async" onError={() => setIsBroken(true)} className="h-full w-full object-cover" />
+      {imageProps ? (
+        <img {...imageProps} alt="" decoding="async" className="h-full w-full object-cover" />
       ) : (
         <UtensilsCrossed className="h-7 w-7 text-muted-foreground/60" aria-hidden="true" />
       )}

@@ -317,17 +317,21 @@ describe("what a dish row shows", () => {
   test("allergenList sorts a dish's allergens alphabetically without changing the dish", () => {
     const dish = meal({ allergens: ["Soja", "Gluten", "Ei", "Sesam", "Fisch"] });
 
-    expect(allergenList(dish.allergens)).toEqual(["Ei", "Fisch", "Gluten", "Sesam", "Soja"]);
+    expect(allergenList(dish.allergens, "de")).toEqual(["Ei", "Fisch", "Gluten", "Sesam", "Soja"]);
     expect(dish.allergens).toEqual(["Soja", "Gluten", "Ei", "Sesam", "Fisch"]);
   });
 
   test("allergenList keeps a two-word allergen together so the commas between allergens stay readable", () => {
-    expect(allergenList(["Sellerie", "Milch, Laktose"])).toEqual(["Milch/Laktose", "Sellerie"]);
+    expect(allergenList(["Sellerie", "Milch, Laktose"], "de")).toEqual(["Milch/Laktose", "Sellerie"]);
+  });
+
+  test("allergenList speaks English, sorts by the English names and keeps a word it does not know", () => {
+    expect(allergenList(["Schalenfrüchte", "Ei", "Milch, Laktose", "Neues Allergen"], "en")).toEqual(["Egg", "Milk/Lactose", "Neues Allergen", "Tree nuts"]);
   });
 
   test("allergenList drops blanks and repeats", () => {
-    expect(allergenList(["Soja", " ", "Soja"])).toEqual(["Soja"]);
-    expect(allergenList([])).toEqual([]);
+    expect(allergenList(["Soja", " ", "Soja"], "de")).toEqual(["Soja"]);
+    expect(allergenList([], "de")).toEqual([]);
   });
 
   test("counterName writes the counter in capitals, the way ETH signs it", () => {

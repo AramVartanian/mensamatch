@@ -3,6 +3,27 @@
     "fra1"
   ],
   "cleanUrls": true,
+  "images": {
+    "sizes": [
+      384,
+      828
+    ],
+    "qualities": [
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "idapps.ethz.ch",
+        "pathname": "^/cookpit-pub-services/v1/images/\\d+$",
+        "search": "?client-id=ethz-wcms"
+      }
+    ]
+  },
   "redirects": [
     {
       "source": "/:path*",

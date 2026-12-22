@@ -4,8 +4,8 @@ import { PRICE_ROLES, allergenList, counterName, dishTitle, formatPrice, isPer10
 import { DietMark, type MarkedDiet } from "./DietMark";
 import { isProteinRich } from "@/lib/nutrition";
 import { NutritionChips, NutritionTiles } from "./NutritionFacts";
-import { useBrokenImage } from "@/hooks/useBrokenImage";
 import { useI18n } from "@/hooks/useI18n";
+import { usePhoto } from "@/hooks/usePhoto";
 import { cn } from "@/lib/utils";
 import { dishShareUrl } from "@/lib/share";
 import { ShareButton } from "./ShareButton";
@@ -51,15 +51,25 @@ function ProteinMark() {
 
 /** The dish photo in the row. A dish without one, or one whose photo fails to load, keeps a quiet empty square so the rows stay aligned. */
 function DishPhoto({ url }: { url: string | undefined }) {
-  const { isBroken, imageProps } = useBrokenImage();
+  const { imageProps } = usePhoto(url, "small");
 
   return (
-    <span className={cn("block h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24", (!url || isBroken) && "bg-muted")}>
-      {url && !isBroken && (
-        <img src={url} alt="" loading="lazy" decoding="async" width={96} height={96} {...imageProps} className="h-full w-full object-cover mix-blend-multiply transition-transform [transition-duration:var(--dur-slide)] [transition-timing-function:var(--ease-glide)] group-hover:scale-[1.06]" />
+    <span className={cn("block h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24", !imageProps && "bg-muted")}>
+      {imageProps && (
+        <img {...imageProps} alt="" loading="lazy" decoding="async" width={96} height={96} className="h-full w-full object-cover mix-blend-multiply transition-transform [transition-duration:var(--dur-slide)] [transition-timing-function:var(--ease-glide)] group-hover:scale-[1.06]" />
       )}
     </span>
   );
+}
+
+/**
+ * The photo of an opened dish. Square, like the row's photo, so every opened dish lines up. Bowl shots on white are
+ * already square; wider photos (the buffets) are cropped from the middle. Multiply drops the white behind the bowls.
+ */
+function LargePhoto({ url, alt }: { url: string | undefined; alt: string }) {
+  const { imageProps } = usePhoto(url, "large");
+  if (!imageProps) return null;
+  return <img {...imageProps} alt={alt} loading="lazy" decoding="async" width={224} height={224} className="h-56 w-56 shrink-0 rounded-3xl object-cover mix-blend-multiply" />;
 }
 
 /** One dish. The row shows what decides lunch (photo, dish, sides, counter, allergens, your price); pressing it opens the large photo and all prices. */
@@ -73,7 +83,7 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
   const sides = sideDishes(meal.description);
   const price = formatPrice(priceFor(meal, role));
   const counter = counterName(meal.category, meal.name);
-  const allergens = allergenList(meal.allergens);
+  const allergens = allergenList(meal.allergens, lang);
   const isRich = isProteinRich(meal.nutrition);
 
   const rowRef = useRef<HTMLLIElement>(null);
@@ -148,11 +158,7 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
       <div id={detailsId} className="reveal" data-open={isOpen} aria-hidden={!isOpen}>
         <div className={cn("transition-[visibility] duration-200", isOpen ? "visible" : "invisible")}>
           <div className="flex flex-col gap-4 pb-5 pt-2 sm:flex-row sm:gap-6">
-            {hasOpened && meal.image_url && (
-              // Square, like the row's photo, so every opened dish lines up. Bowl shots on white are already square;
-              // wider photos (the buffets) are cropped from the middle. Multiply drops the white behind the bowls.
-              <img src={meal.image_url} alt={`${dishTitle(meal.name)}, ${meal.location}`} loading="lazy" decoding="async" width={224} height={224} className="h-56 w-56 shrink-0 rounded-3xl object-cover mix-blend-multiply" />
-            )}
+            {hasOpened && <LargePhoto url={meal.image_url} alt={`${dishTitle(meal.name)}, ${meal.location}`} />}
             <dl className="grid flex-1 grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 self-start text-sm">
               <dt className="text-muted-foreground">{t.prices}</dt>
               <dd className="nums flex flex-wrap gap-x-5 gap-y-0.5">

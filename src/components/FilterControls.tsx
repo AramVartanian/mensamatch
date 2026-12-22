@@ -5,6 +5,7 @@ import { PriceSlider } from "./PriceSlider";
 import { Segmented } from "./Segmented";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { useI18n } from "@/hooks/useI18n";
+import { allergenName } from "@/lib/mensaWords";
 import type { Messages } from "@/lib/i18n";
 import { DIETS, type Filters, type PriceRole } from "@/lib/menu";
 import { cn } from "@/lib/utils";
@@ -44,7 +45,9 @@ interface AllergenPickerProps {
 
 /** A panel of allergen chips. A dark chip means dishes containing it are left out. */
 function AllergenPicker({ options, avoided, onChange }: AllergenPickerProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  // The choice is stored by ETH's own name, so it holds in both languages.
+  const chips = options.map((allergen) => ({ allergen, label: allergenName(allergen, lang) })).sort((a, b) => a.label.localeCompare(b.label, lang));
   const toggle = (allergen: string) =>
     onChange(avoided.includes(allergen) ? avoided.filter((a) => a !== allergen) : [...avoided, allergen]);
 
@@ -67,7 +70,7 @@ function AllergenPicker({ options, avoided, onChange }: AllergenPickerProps) {
           )}
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {options.map((allergen) => {
+          {chips.map(({ allergen, label }) => {
             const isAvoided = avoided.includes(allergen);
             return (
               <button
@@ -80,7 +83,7 @@ function AllergenPicker({ options, avoided, onChange }: AllergenPickerProps) {
                   isAvoided ? "border-foreground bg-foreground text-background" : "border-input hover:border-foreground/50",
                 )}
               >
-                {allergen}
+                {label}
               </button>
             );
           })}
@@ -142,7 +145,7 @@ function CampusPicker({ campuses, chosen, onChange }: CampusPickerProps) {
 export function FilterControls({ filters, role, campuses, allergens, onFiltersChange }: FilterControlsProps) {
   const { t } = useI18n();
   // An allergen ticked on another day stays in the list, so it can be seen and unticked on a day that has none of it.
-  const allergenOptions = [...new Set([...allergens, ...filters.without])].sort((a, b) => a.localeCompare(b, "de"));
+  const allergenOptions = [...new Set([...allergens, ...filters.without])];
   const campus = filters.campuses.length === 1 ? filters.campuses[0] : null;
 
   // One row on wide screens, as wide as the ask field above it; on phones diet and price take full rows.
