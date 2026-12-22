@@ -150,7 +150,7 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
             {hasOpened && meal.image_url && (
               // Square, like the row's photo, so every opened dish lines up. Bowl shots on white are already square;
               // wider photos (the buffets) are cropped from the middle. Multiply drops the white behind the bowls.
-              <img src={meal.image_url} alt="" loading="lazy" decoding="async" width={224} height={224} className="h-56 w-56 shrink-0 rounded-3xl object-cover mix-blend-multiply" />
+              <img src={meal.image_url} alt={`${dishTitle(meal.name)}, ${meal.location}`} loading="lazy" decoding="async" width={224} height={224} className="h-56 w-56 shrink-0 rounded-3xl object-cover mix-blend-multiply" />
             )}
             <dl className="grid flex-1 grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 self-start text-sm">
               <dt className="text-muted-foreground">{t.prices}</dt>

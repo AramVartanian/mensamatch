@@ -1,0 +1,17 @@
+# MensaMatch
+
+> Today's menus at the ETH Zurich mensas on one page, with prices for students, staff and guests, diet and campus filters, and three AI picks for what you feel like. Free, in English and German, no account.
+
+MensaMatch loads the ETH mensa menus every day. The AI only picks from that day's list, so every suggestion is a real dish you can get.
+
+## Pages
+
+- [Today's menus (English)](https://mensamatch.vercel.app/en): every dish at the ETH mensas today, filterable by diet, campus and price.
+- [Heutige Menüs (Deutsch)](https://mensamatch.vercel.app/de): the same page in German.
+- [How it works](https://mensamatch.vercel.app/en/how-it-works): where the data comes from, how the picks are made and checked.
+
+## About
+
+- Built by [Aram Vartanian](https://aram-site.vercel.app), a computer science student at ETH Zurich.
+- Source code: https://github.com/AramVartanian/mensamatch
+- Not an official ETH Zurich service.

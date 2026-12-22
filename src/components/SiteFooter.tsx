@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight, IdCard, MessageSquarePlus } from "lucide-react";
 import type { ReactNode } from "react";
 import { GitHubMark, LinkedInMark } from "./BrandIcons";
-import { CampusSketch } from "./CampusSketch";
+import { LineArt } from "./LineArt";
 import { PixelGround } from "./PixelGround";
 import { TransitionLink } from "./TransitionLink";
 import { useI18n } from "@/hooks/useI18n";
@@ -65,7 +65,7 @@ const SiteFooter = () => {
         </div>
       </div>
 
-      <CampusSketch className="mx-auto block max-w-6xl px-4 pb-6 text-white/30 sm:px-10 lg:px-16" />
+      <LineArt art="zurich" className="mx-auto w-full max-w-6xl text-white/30" />
     </footer>
   );
 };

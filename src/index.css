@@ -277,3 +277,10 @@
   object-fit: cover;
 }
 
+
+/* Line drawings drawn in the current text colour; the image is only the mask (see LineArt). */
+.line-art {
+  background-color: currentColor;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+}

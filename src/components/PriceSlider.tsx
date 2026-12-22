@@ -32,13 +32,13 @@ export function PriceSlider({ value, onChange, label, ariaLabel, className }: Pr
         step={1}
         value={[step]}
         onValueChange={([next]) => onChange(next >= ANY_STEP ? null : next)}
-        aria-label={ariaLabel}
         className="relative flex h-full min-w-[6rem] flex-1 touch-none select-none items-center"
       >
         <SliderPrimitive.Track className="relative h-1 grow overflow-hidden rounded-full bg-foreground/15">
           <SliderPrimitive.Range className="absolute h-full bg-foreground" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
+          aria-label={ariaLabel}
           aria-valuetext={label}
           className="relative block h-5 w-5 rounded-full after:absolute after:-inset-3 border border-foreground/25 bg-background shadow-[0_1px_3px_rgb(0_0_0/0.18)] transition-transform [transition-duration:var(--dur-fast)] ease-out hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
         />
