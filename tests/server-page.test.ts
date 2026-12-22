@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ETH_LOCATIONS } from "../api/meals";
 import vercelConfig from "../vercel.json";
-import { createMenuCache } from "../server/menu-cache";
+import { createMenuCache, rememberGood } from "../server/menu-cache";
 import { MENSAS, mensaByLocation } from "../src/lib/mensas";
 import { DEFAULT_PREFERENCES, PREFERENCES_COOKIE, preferencesCookie, preferencesFromCookie, type Preferences } from "../src/lib/preferences";
 import { createPageHandler, type PageDeps } from "../src/ssr/entry-server";
@@ -62,8 +62,8 @@ describe("the start page from the server", () => {
     const noon = await setup().get("/en");
     const lateDinner = await setup({ now: () => Date.parse("2026-12-22T18:58:00Z") }).get("/en");
 
-    expect(noon.cache).toBe(`public, max-age=0, s-maxage=300, stale-while-revalidate=${8 * 3600 - 300}`);
-    expect(lateDinner.cache).toBe("public, max-age=0, s-maxage=120, stale-while-revalidate=0");
+    expect(noon.cache).toBe(`public, max-age=0, s-maxage=300, stale-while-revalidate=${8 * 3600 - 60 - 300}`);
+    expect(lateDinner.cache).toBe("public, max-age=0, s-maxage=60, stale-while-revalidate=0");
   });
 
   it("applies saved filters and is then not stored anywhere", async () => {
@@ -167,6 +167,24 @@ describe("the settings cookie", () => {
     const keys = vercelConfig.rewrites.flatMap((rewrite) => rewrite.has?.map((condition) => condition.key) ?? []);
 
     expect(new Set(keys)).toEqual(new Set([PREFERENCES_COOKIE]));
+  });
+});
+
+describe("rememberGood", () => {
+  it("lets requests that arrive together share one load", async () => {
+    const load = vi.fn(async () => "week");
+    const cached = rememberGood(load, () => true);
+
+    expect(await Promise.all([cached("a"), cached("a")])).toEqual(["week", "week"]);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("tries again after a load that threw", async () => {
+    const load = vi.fn(async () => "week").mockRejectedValueOnce(new Error("down"));
+    const cached = rememberGood(load, () => true);
+
+    await expect(cached("a")).rejects.toThrow("down");
+    expect(await cached("a")).toBe("week");
   });
 });
 

@@ -7,6 +7,7 @@
  */
 import { parseEthNutrition, type Nutrition } from "../server/eth-nutrition.js";
 import { isDateInRange } from "../server/date-range.js";
+import { rememberGood } from "../server/menu-cache.js";
 import { locationFor, parseFacilities, placeOf, type MensaPlace, servingHours, withoutMenu, type ClosedMensa, type EthFacility, type TimeSlug } from "../server/eth-facilities.js";
 
 /** ETH's price-unit-code for a price per 100 g (10 is a portion). */
@@ -597,6 +598,9 @@ function toUiMeal(meal: MealData, date: string) {
   };
 }
 
+/** ETH answers with a whole week, so looking for the next open day over the holidays asks once per week, not per day. */
+const ethWeek = rememberGood(fetchETHWeek, (rotas) => rotas !== null);
+
 export interface Menu {
   date: string;
   meals: UiMeal[];
@@ -611,7 +615,7 @@ export interface Menu {
 export async function loadMenu(date: string): Promise<Menu> {
   const inCurrentWeek = mondayOf(date) === mondayOf(zurichTodayStr());
   const [ethRotas, ethFacilities, uzhOutlets] = await Promise.all([
-    fetchETHWeek(mondayOf(date)),
+    ethWeek(mondayOf(date)),
     fetchETHFacilities(),
     // The ZFV API only returns the current week
     inCurrentWeek ? fetchUZHWeek() : Promise.resolve(null),

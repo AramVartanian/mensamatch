@@ -237,7 +237,8 @@ const DAY_MINUTES = 24 * 60;
 /** Seconds until the opening day can change: at midnight, and when the last dinner ends. A stored page must not outlive this. */
 export function secondsUntilDayChanges(minutes: number): number {
   const next = minutes < LAST_SERVING_ENDS ? LAST_SERVING_ENDS : DAY_MINUTES;
-  return (next - minutes) * 60;
+  // The minute is already partly over, so it does not count.
+  return (next - minutes - 1) * 60;
 }
 
 const dayFormat = (locale: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
