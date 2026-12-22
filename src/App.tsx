@@ -3,9 +3,12 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams 
 import { I18nProvider } from "./hooks/useI18n";
 import { isLang } from "./lib/i18n";
 import { DEFAULT_LANG, langPath } from "./lib/langPath";
+import { lazy, Suspense } from "react";
 import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import Technical from "./pages/Technical";
+
+// Loaded only when visited, so the start page doesn't download the how-it-works animation library (GSAP).
+const Technical = lazy(() => import("./pages/Technical"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 
@@ -25,16 +28,18 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <BrowserRouter>
       <I18nProvider>
-        <Routes>
-          <Route path="/" element={<ToDefaultLang />} />
-          <Route path="/how-it-works" element={<ToDefaultLang />} />
-          <Route path="/:lang" element={<LangPages />}>
-            <Route index element={<Index />} />
-            <Route path="how-it-works" element={<Technical />} />
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<ToDefaultLang />} />
+            <Route path="/how-it-works" element={<ToDefaultLang />} />
+            <Route path="/:lang" element={<LangPages />}>
+              <Route index element={<Index />} />
+              <Route path="how-it-works" element={<Technical />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </I18nProvider>
     </BrowserRouter>
   </QueryClientProvider>

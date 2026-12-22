@@ -102,13 +102,35 @@ const seoPages = (): Plugin => ({
   },
 });
 
+// Fonts the first screen needs start downloading with the HTML instead of after the CSS is parsed,
+// and the dish photos' host gets a head start on its connection.
+const earlyHints = (): Plugin => ({
+  name: "early-hints",
+  apply: "build",
+  transformIndexHtml(_html, ctx) {
+    const fonts = Object.keys(ctx.bundle ?? {}).filter((file) => /funnel-(display|sans)-latin-wght-normal-[\w-]+\.woff2$/.test(file));
+    return [
+      { tag: "link", attrs: { rel: "preconnect", href: "https://idapps.ethz.ch" }, injectTo: "head" },
+      ...fonts.map((file) => ({ tag: "link", attrs: { rel: "preload", href: `/${file}`, as: "font", type: "font/woff2", crossorigin: "" }, injectTo: "head" as const })),
+    ];
+  },
+});
+
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
   server: {
     host: "::",
     port: 8080,
   },
-  plugins: [react(), apiDevServer(), seoPages()],
+  plugins: [react(), apiDevServer(), earlyHints(), seoPages()],
+  build: {
+    rollupOptions: {
+      output: {
+        // React and the router change rarely, so they get their own file that stays cached across releases.
+        manualChunks: { react: ["react", "react-dom", "react-router-dom"] },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
