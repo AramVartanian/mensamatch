@@ -28,6 +28,34 @@
   ],
   "rewrites": [
     {
+      "source": "/:lang(en|de)",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "mensamatch_prefs"
+        }
+      ],
+      "destination": "/api/page?path=/:lang&own=1"
+    },
+    {
+      "source": "/:lang(en|de)",
+      "destination": "/api/page?path=/:lang"
+    },
+    {
+      "source": "/:lang(en|de)/mensa/:slug",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "mensamatch_prefs"
+        }
+      ],
+      "destination": "/api/page?path=/:lang/mensa/:slug&own=1"
+    },
+    {
+      "source": "/:lang(en|de)/mensa/:slug",
+      "destination": "/api/page?path=/:lang/mensa/:slug"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/"
     }

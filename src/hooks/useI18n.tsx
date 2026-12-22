@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, type ReactN
 import { useLocation, useNavigate } from "react-router-dom";
 import { MESSAGES, type Lang, type Messages } from "@/lib/i18n";
 import { DEFAULT_LANG, langPath, splitLangPath } from "@/lib/langPath";
+import { pageTitle } from "@/lib/pageTitle";
 
 interface I18n {
   lang: Lang;
@@ -29,7 +30,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     // keep the same titles the built HTML gives crawlers (see lib/seoPages)
-    document.title = rest === "/how-it-works" ? `${MESSAGES[lang].techTitle} | MensaMatch` : MESSAGES[lang].pageTitle;
+    document.title = pageTitle(lang, rest);
   }, [lang, rest]);
 
   const value = useMemo(() => ({ lang, t: MESSAGES[lang], setLang, to }), [lang, setLang, to]);

@@ -1,4 +1,4 @@
-// What the page remembers between visits, in this browser only: who you pay as, your filters and whether allergens show.
+// What the page remembers between visits, in this browser (and in a cookie the server reads but does not store): who you pay as, your filters and whether allergens show.
 import { z } from "zod";
 import { DIETS, NO_FILTERS, PRICE_ROLES, type Filters, type PriceRole } from "./menu";
 
@@ -25,13 +25,44 @@ const preferencesSchema = z.object({
   showAllergens: z.boolean().default(true),
 });
 
+/** The cookie that carries a copy of the settings to the server. vercel.json looks for the same name. */
+export const PREFERENCES_COOKIE = "mensamatch_prefs";
+const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
+
+/** Settings from text the browser holds or sent. Null when they are missing, broken or tampered with. */
+function parsePreferences(text: string): Preferences | null {
+  try {
+    const parsed = preferencesSchema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What to assign to document.cookie. The defaults need no cookie, so those visitors share the stored page. */
+export function preferencesCookie(preferences: Preferences): string {
+  const isDefault = JSON.stringify(preferences) === JSON.stringify(DEFAULT_PREFERENCES);
+  const value = isDefault ? "" : encodeURIComponent(JSON.stringify(preferences));
+  return `${PREFERENCES_COOKIE}=${value}; Path=/; Max-Age=${isDefault ? 0 : ONE_YEAR_SECONDS}; SameSite=Lax; Secure`;
+}
+
+/** The settings in a request's Cookie header, or null when it carries none that can be read. */
+export function preferencesFromCookie(header: string | null): Preferences | null {
+  const entry = (header ?? "").split(";").map((part) => part.trim()).find((part) => part.startsWith(`${PREFERENCES_COOKIE}=`));
+  if (!entry) return null;
+  try {
+    return parsePreferences(decodeURIComponent(entry.slice(PREFERENCES_COOKIE.length + 1)));
+  } catch {
+    return null;
+  }
+}
+
 type Store = Pick<Storage, "getItem" | "setItem">;
 
 /** Anything missing, broken or tampered with falls back to the defaults. */
 export function readPreferences(store: Store): Preferences {
   try {
-    const parsed = preferencesSchema.safeParse(JSON.parse(store.getItem(STORAGE_KEY) ?? "null"));
-    return parsed.success ? parsed.data : DEFAULT_PREFERENCES;
+    return parsePreferences(store.getItem(STORAGE_KEY) ?? "null") ?? DEFAULT_PREFERENCES;
   } catch {
     return DEFAULT_PREFERENCES;
   }

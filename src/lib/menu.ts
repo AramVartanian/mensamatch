@@ -223,10 +223,21 @@ export function nextWeekday(date: string): string {
 /** After this time (minutes after midnight in Zurich) even dinner is over, so tomorrow's menu is the useful one. */
 const LAST_SERVING_ENDS = 20 * 60;
 
+/** How far ahead the page looks for a day with a menu when the opening day has none. */
+export const MAX_SKIP_DAYS = 14;
+
 /** The day the page opens on: today while a mensa can still serve, otherwise the next weekday. */
 export function startDay(now: { date: string; minutes: number }): string {
   if (!isWeekend(now.date) && now.minutes < LAST_SERVING_ENDS) return now.date;
   return nextWeekday(now.date);
+}
+
+const DAY_MINUTES = 24 * 60;
+
+/** Seconds until the opening day can change: at midnight, and when the last dinner ends. A stored page must not outlive this. */
+export function secondsUntilDayChanges(minutes: number): number {
+  const next = minutes < LAST_SERVING_ENDS ? LAST_SERVING_ENDS : DAY_MINUTES;
+  return (next - minutes) * 60;
 }
 
 const dayFormat = (locale: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });

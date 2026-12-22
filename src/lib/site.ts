@@ -1,5 +1,9 @@
 // Site name and maker details, shown in the footer and the About dialog.
 export const SITE_NAME = "MensaMatch";
+/** The public address of the site, for canonical links, the sitemap and pages rendered on the server. */
+export const SITE_URL = "https://mensamatch.vercel.app";
+/** Where this copy of the site runs: the browser's own address, so links shared from a preview stay on it. */
+export const siteOrigin = (): string => (typeof window === "undefined" ? SITE_URL : window.location.origin);
 export const MAKER_NAME = "Aram Vartanian";
 export const MAKER_GITHUB_URL = "https://github.com/AramVartanian";
 /** ETH's EduApp, which holds the digital ETH card the mensa tills accept for student prices. */

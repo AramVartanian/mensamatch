@@ -14,9 +14,15 @@ interface SegmentedProps<T extends string> {
   size?: "md" | "sm";
 }
 
+const RAISED = "shadow-[0_1px_3px_rgb(0_0_0/0.1),0_0_0_1px_rgb(0_0_0/0.04)]";
+/** The chosen option before the sliding background has been measured, as in the HTML the server sends. */
+const RAISED_ITSELF = "data-[state=on]:bg-background data-[state=on]:shadow-[0_1px_3px_rgb(0_0_0/0.1),0_0_0_1px_rgb(0_0_0/0.04)]";
+
 /** A row of options where exactly one is on. The dark background slides to the chosen one; arrow keys move between them. */
 export function Segmented<T extends string>({ label, value, options, onChange, className, size = "md" }: SegmentedProps<T>) {
   const { rootRef, style } = useSlidingIndicator<HTMLDivElement>('[data-state="on"]', value);
+
+  const isMeasured = style.opacity !== 0;
 
   return (
     <ToggleGroup.Root
@@ -30,7 +36,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
     >
       <span
         aria-hidden="true"
-        className="absolute left-0 top-0 rounded-full bg-background shadow-[0_1px_3px_rgb(0_0_0/0.1),0_0_0_1px_rgb(0_0_0/0.04)] [transition-duration:var(--dur-slide)]"
+        className={cn("absolute left-0 top-0 rounded-full bg-background [transition-duration:var(--dur-slide)]", RAISED)}
         style={style}
       />
       {options.map((option) => (
@@ -40,6 +46,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
           className={cn(
             "relative inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors [transition-duration:var(--dur-slide)] ease-out data-[state=on]:text-foreground sm:flex-none",
             "text-muted-foreground hover:text-foreground",
+            !isMeasured && RAISED_ITSELF,
             size === "sm" ? "h-7 px-2.5 text-xs sm:px-3" : "h-9 px-3.5 text-sm sm:h-8",
           )}
         >

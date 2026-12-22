@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { DishRow, type ShareDay } from "./DishRow";
+import { TransitionLink } from "./TransitionLink";
+import { mensaByLocation, mensaPath } from "@/lib/mensas";
 import { mensaAnchor, mensaName, parseServingWindow, servingHours, servingLabel, type MensaGroup, type PriceRole } from "@/lib/menu";
 import { useI18n } from "@/hooks/useI18n";
 import { cn } from "@/lib/utils";
@@ -18,7 +20,7 @@ interface MensaSectionProps {
 }
 
 /** What ETH lists about a mensa: when it serves, where it is, how to pay and what else it offers. Only lines ETH filled in. */
-function MensaFacts({ group }: { group: MensaGroup }) {
+export function MensaFacts({ group }: { group: MensaGroup }) {
   const { t } = useI18n();
   const place = group.meals[0]?.place;
   const servingWindow = parseServingWindow(group.availability);
@@ -50,6 +52,7 @@ export function MensaSection({ group, role, isToday, minutes, pickedCodes, showA
   const factsId = useId();
   const anchor = mensaAnchor(group.location);
   const name = mensaName(group.location, t.dinner);
+  const page = mensaByLocation(group.location);
   const serving = servingLabel(group.availability, isToday, minutes, t);
   const isServing = serving.state === "open" || serving.state === "closing";
   const hasPhotos = group.meals.some((meal) => Boolean(meal.image_url));
@@ -82,6 +85,11 @@ export function MensaSection({ group, role, isToday, minutes, pickedCodes, showA
       <div id={factsId} className="reveal" data-open={isOpen} aria-hidden={!isOpen}>
         <div className={cn("transition-[visibility] duration-200", isOpen ? "visible" : "invisible")}>
           <MensaFacts group={group} />
+          {page && (
+            <TransitionLink to={mensaPath(page.slug)} className="mb-4 inline-flex min-h-11 items-center text-sm underline decoration-foreground/30 underline-offset-2 transition-colors hover:decoration-foreground sm:min-h-0">
+              {t.mensaPageLink(page.name)}
+            </TransitionLink>
+          )}
         </div>
       </div>
       <ul>

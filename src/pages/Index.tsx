@@ -14,16 +14,13 @@ import SiteFooter from "@/components/SiteFooter";
 import { MENUS_ID, TopBar } from "@/components/TopBar";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/hooks/useI18n";
-import { useMenu } from "@/hooks/useMenu";
+import { DAY_PARAM, useMenuDay } from "@/hooks/useMenuDay";
 import { usePicker, usePickerEnabled, type Picker } from "@/hooks/usePicker";
 import { usePreferences } from "@/hooks/usePreferences";
-import { useZurichNow } from "@/hooks/useZurichNow";
-import { NO_FILTERS, dishTitle, allergensOf, campusesOf, closedOn, countActiveFilters, filterGroups, groupByMensa, isIsoDate, longDate, addDays, matchesFilters, nextWeekday, startDay, weekdayLong, type Filters, type Meal } from "@/lib/menu";
+import { NO_FILTERS, dishTitle, allergensOf, campusesOf, closedOn, countActiveFilters, filterGroups, groupByMensa, longDate, matchesFilters, weekdayLong, type Filters } from "@/lib/menu";
+import { siteOrigin } from "@/lib/site";
 
-const DAY_PARAM = "day";
 const DISH_PARAM = "dish";
-const MAX_SKIP_DAYS = 14;
-const NO_MEALS: Meal[] = [];
 
 /** A campus remembered from another day may not serve today. Filtering by it alone would hide everything without saying why. */
 function usableFilters(filters: Filters, campuses: readonly string[]): Filters {
@@ -33,19 +30,10 @@ function usableFilters(filters: Filters, campuses: readonly string[]): Filters {
 
 const Index = () => {
   const { t, lang } = useI18n();
-  const now = useZurichNow();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requested = searchParams.get(DAY_PARAM);
-  // With no day in the address the page opens on today, or on the next day a mensa serves.
-  const openingDay = startDay(now);
-  const [skippedTo, setSkippedTo] = useState<string | null>(null);
-  const day = isIsoDate(requested) ? requested : (skippedTo ?? openingDay);
-  const isToday = day === now.date;
+  const [searchParams] = useSearchParams();
+  const { now, day, isToday, upcoming, menu, meals, selectDay } = useMenuDay();
 
   const [{ role, filters: storedFilters, showAllergens }, updatePreferences] = usePreferences();
-  const menu = useMenu(day);
-
-  const meals = menu.data?.meals ?? NO_MEALS;
   const groups = useMemo(() => groupByMensa(meals), [meals]);
   const campuses = useMemo(() => campusesOf(groups), [groups]);
   const allergens = useMemo(() => allergensOf(meals), [meals]);
@@ -67,10 +55,6 @@ const Index = () => {
   }, [pickerState, meals]);
   const pickedCodes = useMemo(() => new Set(picked.map((pick) => pick.meal.encoded_meal_code)), [picked]);
 
-  const selectDay = (next: string) => {
-    setSkippedTo(null);
-    setSearchParams(next === openingDay ? {} : { [DAY_PARAM]: next });
-  };
   const clearFilters = () => updatePreferences({ filters: NO_FILTERS });
   const changeFilters = (change: Partial<Filters>) => updatePreferences({ filters: { ...storedFilters, ...change } });
 
@@ -82,13 +66,6 @@ const Index = () => {
   // The ask field and the filters stay in place while a day loads, so typed text and the layout survive a day change.
   const hasMenuOrLoading = menu.isPending || meals.length > 0;
   const showAsk = hasPicker && !isPickerOff && hasMenuOrLoading;
-  const upcoming = nextWeekday(day);
-
-  // Holidays: when the opening day has no menu, move on to the next weekday that has one, up to two weeks out.
-  const isEmptyDay = !requested && menu.isSuccess && !menu.isFetching && meals.length === 0;
-  useEffect(() => {
-    if (isEmptyDay && upcoming <= addDays(openingDay, MAX_SKIP_DAYS)) setSkippedTo(upcoming);
-  }, [isEmptyDay, upcoming, openingDay]);
 
   // A dish someone asked to see from a pick card or a plate: its row opens and scrolls into view.
   const [focus, setFocus] = useState<{ code: string; n: number } | null>(null);
@@ -117,7 +94,7 @@ const Index = () => {
     if (sharedDish && meals.some((meal) => meal.encoded_meal_code === sharedDish)) showDish(sharedDish);
   }, [sharedDish, meals, showDish]);
 
-  const shareUrl = `${window.location.origin}/${lang}?${DAY_PARAM}=${day}`;
+  const shareUrl = `${siteOrigin()}/${lang}?${DAY_PARAM}=${day}`;
 
   const closed = useMemo(() => closedOn(menu.data?.closed ?? [], filters.campuses), [menu.data, filters.campuses]);
 

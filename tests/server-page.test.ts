@@ -1,0 +1,189 @@
+import { describe, expect, it, vi } from "vitest";
+import { ETH_LOCATIONS } from "../api/meals";
+import vercelConfig from "../vercel.json";
+import { createMenuCache } from "../server/menu-cache";
+import { MENSAS, mensaByLocation } from "../src/lib/mensas";
+import { DEFAULT_PREFERENCES, PREFERENCES_COOKIE, preferencesCookie, preferencesFromCookie, type Preferences } from "../src/lib/preferences";
+import { createPageHandler, type PageDeps } from "../src/ssr/entry-server";
+
+const TEMPLATE = `<!doctype html><html lang="en"><head><!-- seo:start --><!-- seo:end --></head><body><div id="root"></div></body></html>`;
+/** Tuesday, 22 December 2026, 12:00 in Zurich */
+const TUESDAY_NOON = Date.parse("2026-12-22T11:00:00Z");
+
+const dish = (name: string, location: string, dietary: string[] = []) => ({
+  encoded_meal_code: `${location}-${name}`,
+  availability_date: "2026-12-22",
+  name,
+  location,
+  campus: "Zentrum",
+  university: "ETH",
+  price_student: 7.5,
+  dietary,
+  availability: "11:15 - 14:00",
+  allergens: ["Gluten"],
+});
+const MEALS = [dish("Rindsragout", "Mensa Polyterrasse"), dish("Linsencurry", "Mensa Polyterrasse", ["vegan"]), dish("Ramen", "Archimedes")];
+const menuOf = (meals: unknown[], eth = true) => ({ date: "2026-12-22", meals, sources: { eth, uzh: false }, closed: [] });
+
+function setup(overrides: Partial<PageDeps> = {}) {
+  const deps: PageDeps = {
+    template: TEMPLATE,
+    loadMenu: vi.fn(async () => menuOf(MEALS)),
+    isPickerEnabled: () => true,
+    now: () => TUESDAY_NOON,
+    log: vi.fn(),
+    ...overrides,
+  };
+  const handle = createPageHandler(deps);
+  const get = async (path: string, cookie?: string) => {
+    const response = await handle(new Request(`https://example.test${path}`, { headers: cookie ? { cookie } : {} }));
+    const body = await response.text();
+    const root = body.slice(body.indexOf('<div id="root">'), body.indexOf('<script id="initial-state"'));
+    return { response, body, root, cache: response.headers.get("cache-control") ?? "" };
+  };
+  return { deps, get };
+}
+
+const VEGAN: Preferences = { ...DEFAULT_PREFERENCES, filters: { ...DEFAULT_PREFERENCES.filters, diet: "vegan" } };
+const cookieOf = (preferences: Preferences): string => preferencesCookie(preferences).split(";")[0];
+
+describe("the start page from the server", () => {
+  it("has the day's dishes in the HTML, in the language of the address", async () => {
+    const { response, body, root } = await setup().get("/api/page?path=/de");
+
+    expect(response.status).toBe(200);
+    expect(body).toContain('<html lang="de">');
+    expect(root).toContain("Rindsragout");
+    expect(root).toContain("Worauf hast du Lust?");
+    expect(root).toContain("Dienstag, 22. Dezember");
+  });
+
+  it("is shared for five minutes and never past the end of the day it shows", async () => {
+    const noon = await setup().get("/en");
+    const lateDinner = await setup({ now: () => Date.parse("2026-12-22T18:58:00Z") }).get("/en");
+
+    expect(noon.cache).toBe(`public, max-age=0, s-maxage=300, stale-while-revalidate=${8 * 3600 - 300}`);
+    expect(lateDinner.cache).toBe("public, max-age=0, s-maxage=120, stale-while-revalidate=0");
+  });
+
+  it("applies saved filters and is then not stored anywhere", async () => {
+    const { root, cache } = await setup().get("/en", `other=1; ${cookieOf(VEGAN)}`);
+
+    expect(root).toContain("Linsencurry");
+    expect(root).not.toContain("Rindsragout");
+    expect(cache).toBe("private, no-store");
+  });
+
+  it("moves on to the next day with a menu when the opening day has none", async () => {
+    const loadMenu = vi.fn(async (date: string) => menuOf(date === "2026-12-24" ? MEALS : []));
+    const { root } = await setup({ loadMenu }).get("/en");
+
+    expect(root).toContain("Thursday, 24 December");
+    expect(root).toContain("Rindsragout");
+  });
+
+  it("shows the asked day, and does not ask ETH for days that cannot have a menu", async () => {
+    const { deps, get } = setup();
+
+    expect((await get("/en?day=2026-12-23")).root).toContain("Wednesday, 23 December");
+    vi.mocked(deps.loadMenu).mockClear();
+    await get("/en?day=2030-01-01");
+    expect(deps.loadMenu).not.toHaveBeenCalled();
+  });
+
+  it("goes out without the menu when ETH is slow, fails or does not answer", async () => {
+    const slow = await setup({ loadMenu: () => new Promise(() => undefined), menuTimeoutMs: 5 }).get("/en");
+    const failing = await setup({ loadMenu: async () => Promise.reject(new Error("down")) }).get("/en");
+    const silent = await setup({ loadMenu: async () => menuOf([], false) }).get("/en");
+
+    for (const { response, root, cache } of [slow, failing, silent]) {
+      expect(response.status).toBe(200);
+      expect(root).toContain('role="status"');
+      expect(root).not.toContain("Rindsragout");
+      expect(cache).toBe("public, max-age=0, s-maxage=15");
+    }
+  });
+
+  it("opens on the plain heading when the picker is off", async () => {
+    const { root } = await setup({ isPickerEnabled: () => false }).get("/en");
+
+    expect(root).toContain("Rindsragout");
+    expect(root).not.toContain('id="ask-title"');
+  });
+
+  it("keeps a dish name from closing the data block or adding markup", async () => {
+    const evil = "</script><script>alert(1)</script> $& $'";
+    const { body } = await setup({ loadMenu: async () => menuOf([dish(evil, "Archimedes")]) }).get("/en");
+
+    expect(body).not.toContain("<script>alert(1)");
+    const state = /<script id="initial-state" type="application\/json">(.*?)<\/script>/s.exec(body)?.[1] ?? "";
+    expect(JSON.parse(state).menu.data.meals[0].name).toBe(evil);
+  });
+});
+
+describe("a mensa page from the server", () => {
+  it("lists only that mensa's dishes, under its own title", async () => {
+    const { body, root } = await setup().get("/api/page?path=/en/mensa/polyterrasse");
+
+    expect(body).toContain("<title>Mensa Polyterrasse: today's menu | MensaMatch</title>");
+    expect(root).toContain("Rindsragout");
+    expect(root).not.toContain("Ramen");
+  });
+
+  it("says so when the mensa has no menu that day", async () => {
+    const { root } = await setup().get("/en/mensa/octavo");
+
+    expect(root).toContain("Octavo has no menu on this day");
+  });
+
+  it.each(["/en/mensa/nope", "/fr", "/en/../secret", "/en/mensa/"])("answers 404 for %s without loading a menu", async (path) => {
+    const { deps, get } = setup();
+
+    expect((await get(`/api/page?path=${encodeURIComponent(path)}`)).response.status).toBe(404);
+    expect(deps.loadMenu).not.toHaveBeenCalled();
+  });
+});
+
+describe("the list of mensa pages", () => {
+  it("covers every ETH mensa the menu route knows, dinner included, on the right campus", () => {
+    for (const location of ETH_LOCATIONS) {
+      expect(`ETH ${mensaByLocation(location.name)?.campus}`, location.name).toBe(location.address);
+    }
+    expect(new Set(MENSAS.map((mensa) => mensa.slug)).size).toBe(MENSAS.length);
+  });
+});
+
+describe("the settings cookie", () => {
+  it("brings settings back as saved, and is dropped for the defaults", () => {
+    expect(preferencesFromCookie(cookieOf(VEGAN))).toEqual(VEGAN);
+    expect(preferencesCookie(DEFAULT_PREFERENCES)).toContain("Max-Age=0");
+  });
+
+  it.each([null, "", "other=1", `${PREFERENCES_COOKIE}=%E0%A4%A`, `${PREFERENCES_COOKIE}=%7Bbroken`, `${PREFERENCES_COOKIE}=%5B%5D`])("ignores %j", (header) => {
+    expect(preferencesFromCookie(header)).toBeNull();
+  });
+
+  it("has the name vercel.json sends to the page that is never stored", () => {
+    const keys = vercelConfig.rewrites.flatMap((rewrite) => rewrite.has?.map((condition) => condition.key) ?? []);
+
+    expect(new Set(keys)).toEqual(new Set([PREFERENCES_COOKIE]));
+  });
+});
+
+describe("createMenuCache", () => {
+  it("asks once within five minutes, and again after a day ETH did not answer for", async () => {
+    let clock = 0;
+    const load = vi.fn(async (date: string) => menuOf([], date !== "down"));
+    const cached = createMenuCache(load, () => clock);
+
+    await cached("up");
+    await cached("up");
+    expect(load).toHaveBeenCalledTimes(1);
+    clock = 5 * 60 * 1000;
+    await cached("up");
+    expect(load).toHaveBeenCalledTimes(2);
+    await cached("down");
+    await cached("down");
+    expect(load).toHaveBeenCalledTimes(4);
+  });
+});

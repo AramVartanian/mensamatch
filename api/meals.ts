@@ -97,7 +97,7 @@ function mondayOf(dateStr: string): string {
 }
 
 // ETH Location Data from assets/eth/locations.json
-const ETH_LOCATIONS = [
+export const ETH_LOCATIONS = [
   { id: "67708910-6bab-4890-9c66-46cdc490dcbf", name: "Archimedes", facilityId: 8, timeSlug: "lunch", mealTime: "11:00-14:00", address: "ETH Zentrum" },
   { id: "ca3bb693-22f6-4c87-8d4d-5a73a852668b", name: "Clausiusbar", facilityId: 3, timeSlug: "lunch", mealTime: "11:00-14:00", address: "ETH Zentrum" },
   { id: "cc422893-0cd5-4250-9cca-3d23044083ac", name: "Dozentenfoyer", facilityId: 5, timeSlug: "lunch", mealTime: "11:30-13:30", address: "ETH Zentrum" },

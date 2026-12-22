@@ -189,6 +189,14 @@ const en = {
   payWith: "Pay with",
   extras: "Also",
 
+  mensaPageTitle: (name: string) => `${name}: today's menu`,
+  mensaPageDescription: (name: string, campus: string) => `What ${name} (ETH ${campus}) serves today: every dish with prices for students, staff and guests, allergens and serving times.`,
+  mensaHasNoMenu: (name: string) => `${name} has no menu on this day`,
+  mensaHasNoMenuBody: "It is closed or has not published one yet. Pick another day, or see what the other mensas serve.",
+  allMensas: "All mensas today",
+  otherMensas: "Other ETH mensas",
+  mensaPageLink: (name: string) => `Page for ${name}`,
+
   notFoundTitle: "This page is not on the menu",
   notFoundBody: "The address does not lead anywhere. Today's menus are one step away.",
   seeToday: "See today's menus",
@@ -373,6 +381,14 @@ const de: Messages = {
   buildingFloor: (building, floor) => (floor ? `Gebäude ${building}, Stock ${floor}` : `Gebäude ${building}`),
   payWith: "Bezahlen mit",
   extras: "Ausserdem",
+
+  mensaPageTitle: (name) => `${name}: Menü heute`,
+  mensaPageDescription: (name, campus) => `Was es heute bei ${name} (ETH ${campus}) gibt: alle Gerichte mit Preisen für Studierende, Mitarbeitende und Gäste, Allergenen und Essenszeiten.`,
+  mensaHasNoMenu: (name) => `${name} hat an diesem Tag kein Menü`,
+  mensaHasNoMenuBody: "Geschlossen oder noch nicht veröffentlicht. Wähl einen anderen Tag oder schau, was es in den anderen Mensen gibt.",
+  allMensas: "Alle Mensen heute",
+  otherMensas: "Weitere ETH-Mensen",
+  mensaPageLink: (name) => `Seite für ${name}`,
 
   notFoundTitle: "Diese Seite steht nicht auf dem Menü",
   notFoundBody: "Diese Adresse führt nirgends hin. Die heutigen Menüs sind einen Schritt entfernt.",

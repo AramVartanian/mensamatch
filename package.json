@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/ssr/entry-server.tsx --outDir build-server",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "test": "vitest run",

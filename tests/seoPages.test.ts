@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MENSAS } from "../src/lib/mensas";
 import { SEO_ROUTES, renderPageHtml, sitemapXml } from "../src/lib/seoPages";
 
 const TEMPLATE = `<!doctype html>
@@ -12,17 +13,28 @@ const TEMPLATE = `<!doctype html>
 </html>`;
 
 describe("SEO_ROUTES", () => {
-  it("lists both languages for the start page and how it works, served from clean-url html files", () => {
-    expect(SEO_ROUTES.map((r) => [r.path, r.file])).toEqual([
-      ["/en", "en.html"],
-      ["/en/how-it-works", "en/how-it-works.html"],
-      ["/de", "de.html"],
-      ["/de/how-it-works", "de/how-it-works.html"],
-    ]);
+  it("lists every page in both languages", () => {
+    const paths = SEO_ROUTES.map((route) => route.path);
+
+    expect(paths).toContain("/en");
+    expect(paths).toContain("/de/how-it-works");
+    expect(paths).toContain("/de/mensa/polyterrasse");
+    expect(paths).toHaveLength(2 * (2 + MENSAS.length));
+  });
+
+  it("gives a built file only to how it works, because a file would be served instead of the rendered menu pages", () => {
+    expect(SEO_ROUTES.flatMap((route) => route.file ?? [])).toEqual(["en/how-it-works.html", "de/how-it-works.html"]);
   });
 });
 
 describe("renderPageHtml", () => {
+  it("gives a mensa page its own title and address, with the name escaped", () => {
+    const html = renderPageHtml(TEMPLATE, "de", "/mensa/food-and-lab");
+
+    expect(html).toContain("<title>food&amp;lab: Menü heute | MensaMatch</title>");
+    expect(html).toContain('<link rel="canonical" href="https://mensamatch.vercel.app/de/mensa/food-and-lab" />');
+  });
+
   it("sets the language, a self canonical and both hreflang twins for a German page", () => {
     const html = renderPageHtml(TEMPLATE, "de", "/how-it-works");
 

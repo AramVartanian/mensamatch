@@ -84,15 +84,17 @@ const apiDevServer = (): Plugin => ({
   },
 });
 
-// After the build, give each public page its own HTML head (title, language, canonical, hreflang) and write the sitemap.
+// After the build, give the static pages their own HTML head (title, language, canonical, hreflang) and write the sitemap.
+// The menu pages have no file here: api/page.ts renders them, and a file would be served in its place.
 // The plain index.html stays as the fallback for every other address, with the English start page's head.
 const seoPages = (): Plugin => ({
   name: "seo-pages",
-  apply: "build",
+  apply: (_config, { command, isSsrBuild }) => command === "build" && !isSsrBuild,
   async closeBundle() {
     const outDir = path.resolve(__dirname, "dist");
     const html = await readFile(path.join(outDir, "index.html"), "utf8");
     for (const route of SEO_ROUTES) {
+      if (!route.file) continue;
       const file = path.join(outDir, route.file);
       await mkdir(path.dirname(file), { recursive: true });
       await writeFile(file, renderPageHtml(html, route.lang, route.page));
@@ -102,11 +104,36 @@ const seoPages = (): Plugin => ({
   },
 });
 
+// What api/page.ts sees of the server build. Written out, because the source uses the @/ paths Vercel's compiler does not know.
+const SERVER_TYPES = `export function createPageHandler(deps: {
+  template: string;
+  loadMenu(date: string): Promise<unknown>;
+  isPickerEnabled(): boolean;
+  now(): number;
+  log(event: Record<string, unknown>): void;
+  menuTimeoutMs?: number;
+}): (request: Request) => Promise<Response>;
+`;
+
+// After the server build, put the built index.html next to it as a module, so the function has the page shell
+// (with the hashed file names) without reading files at run time.
+const serverTemplate = (): Plugin => ({
+  name: "server-template",
+  apply: (_config, { command, isSsrBuild }) => command === "build" && Boolean(isSsrBuild),
+  async closeBundle() {
+    const html = await readFile(path.resolve(__dirname, "dist/index.html"), "utf8");
+    const outDir = path.resolve(__dirname, "build-server");
+    await writeFile(path.join(outDir, "template.js"), `export const template = ${JSON.stringify(html)};\n`);
+    await writeFile(path.join(outDir, "template.d.ts"), "export const template: string;\n");
+    await writeFile(path.join(outDir, "entry-server.d.ts"), SERVER_TYPES);
+  },
+});
+
 // Fonts the first screen needs start downloading with the HTML instead of after the CSS is parsed,
 // and the dish photos' host gets a head start on its connection.
 const earlyHints = (): Plugin => ({
   name: "early-hints",
-  apply: "build",
+  apply: (_config, { command, isSsrBuild }) => command === "build" && !isSsrBuild,
   transformIndexHtml(_html, ctx) {
     const fonts = Object.keys(ctx.bundle ?? {}).filter((file) => /funnel-(display|sans)-latin-wght-normal-[\w-]+\.woff2$/.test(file));
     return [
@@ -117,20 +144,25 @@ const earlyHints = (): Plugin => ({
 });
 
 // https://vitejs.dev/config/
-export default defineConfig(() => ({
+export default defineConfig(({ isSsrBuild }) => ({
   server: {
     host: "::",
     port: 8080,
   },
-  plugins: [react(), apiDevServer(), earlyHints(), seoPages()],
-  build: {
-    rollupOptions: {
-      output: {
-        // React and the router change rarely, so they get their own file that stays cached across releases.
-        manualChunks: { react: ["react", "react-dom", "react-router-dom"] },
+  plugins: [react(), apiDevServer(), earlyHints(), seoPages(), serverTemplate()],
+  build: isSsrBuild
+    ? { copyPublicDir: false }
+    : {
+        rollupOptions: {
+          output: {
+            // React and the router change rarely, so they get their own file that stays cached across releases.
+            manualChunks: { react: ["react", "react-dom", "react-router-dom"] },
+          },
+        },
       },
-    },
-  },
+  // The server build carries its packages with it, so the function needs nothing from node_modules.
+  ssr: { noExternal: isSsrBuild ? true : undefined },
+  define: isSsrBuild ? { "process.env.NODE_ENV": '"production"' } : undefined,
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
