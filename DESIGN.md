@@ -143,3 +143,8 @@ Every part has them: skeleton rows while a day loads, a retry message when the m
 - **Share:** made for the group chat, to agree on where to eat. Several dishes are numbered ("Which one:", "Reply with a number.") and the picture shows the same numbers; one dish asks "Who’s in?". Every share carries a portrait picture (1080 x 1350) drawn on the site's blue with the dishes, plus the message with the link last. Picks share as a list, one dish shares with a large photo. Opened dishes have their own share button and link (`?day=&dish=`), which opens that dish.
 - **How it works:** a pinned, scrubbed scene on laptops (one per page): a tray rides a rail of six stations from ETH's menu system to your pick, with the real endpoints and limits as chips. Phones, tablets and reduced motion get the same steps as a list.
 - **Picker:** a wish is preferences, not hard rules. When nothing meets all of them, the closest dishes come back with honest reasons; diets and allergens are never relaxed.
+
+## Round 9
+
+- **A page per mensa** (`/en/mensa/<name>`, `/de/mensa/<name>`): the mensa's name as the heading, its campus, the day menu, hours, building and payment always open, then the same dish rows as the start page. Below that, links to the other ETH mensas and one black pill back to all of them. Start page filters do not apply here.
+- **Start page:** an opened mensa carries a small link to its own page. Nothing else changed.

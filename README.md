@@ -25,9 +25,10 @@ Run on 21 December 2026 with DeepSeek V4.1 Flash. The one miss: a wish for somet
 ## How it works
 
 - **Menus** come straight from ETH's public menu service. A small server function fetches the week, keeps only what the page needs and caches it for an hour.
+- **The first page load** already contains the dishes: `api/page.ts` renders the start page and one page per mensa (`/en/mensa/polyterrasse`) on the server. The plain version is shared through Vercel's cache for a few minutes; a visitor with saved filters gets their own, which is never stored.
 - **The picker** never sees anything but that day's menu. The server first removes every dish your filters exclude, then asks the model to choose from the rest by dish code. The answer is checked against a schema, and any code that is not on the menu is thrown away, so it cannot invent dishes.
 - **Your wish is treated as data, not instructions.** It is length-limited, stripped of markup, marked as data in the prompt, and rate-limited per visitor with a daily cap across everyone. One setting turns the picker off without a deploy.
-- **Stack:** Vite, React, TypeScript and Tailwind on the front, three small Vercel functions in `api/` behind it (menus, picker, thumbs up or down), zod for every input and output, and over 230 automated tests.
+- **Stack:** Vite, React, TypeScript and Tailwind on the front, four small Vercel functions in `api/` behind it (page, menus, picker, thumbs up or down), zod for every input and output, and over 270 automated tests.
 
 ## Run it yourself
 
