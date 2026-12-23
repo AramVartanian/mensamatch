@@ -74,7 +74,7 @@ export function AskBar({ picker, hasFilters, plates, platesLabel, isLoadingPlate
   return (
     <section aria-labelledby="ask-title" className="hero-ground px-5 pb-8 pt-12 text-center text-white sm:px-10 sm:pb-10 sm:pt-20">
       {/* The main building, drawn in ink, faint behind everything, standing on the panel's lower edge. */}
-      <LineArt art="hg" className="absolute bottom-0 left-1/2 -z-[1] w-[max(44rem,110%)] -translate-x-1/2 text-white/[0.16] sm:w-[min(62rem,100%)]" />
+      <LineArt art="hg" className="absolute bottom-0 left-1/2 -z-[1] w-[max(44rem,110%)] -translate-x-1/2 text-white/[0.16] sm:w-[104%]" />
         {/* One fixed question, so the heading never reflows when the day changes. */}
         <h1 id="ask-title" className="mx-auto max-w-3xl text-balance text-[clamp(2.375rem,8vw,4.75rem)] font-medium leading-[1.05] tracking-[-0.025em]">
           {t.askTitle}

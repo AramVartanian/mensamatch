@@ -32,7 +32,7 @@ const SiteFooter = () => {
   return (
     <footer className="hero-ground mt-20 rounded-none text-white [view-transition-name:none]">
       <PixelGround />
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 pb-10 pt-16 sm:px-10 sm:pt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:px-16">
+      <div className="relative z-10 mx-auto grid max-w-6xl gap-12 px-6 pb-10 pt-16 sm:px-10 sm:pt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:px-16">
         <div data-pixel-avoid className="self-start">
           <p className="font-display text-[clamp(2.5rem,6vw,4rem)] font-medium leading-[1.02] tracking-[-0.03em]">{t.signOff}</p>
           <p className="mt-4 max-w-[40ch] text-pretty text-lg text-white/75">{t.footerNote}</p>
@@ -65,7 +65,8 @@ const SiteFooter = () => {
         </div>
       </div>
 
-      <LineArt art="zurich" className="mx-auto w-full max-w-6xl text-white/30" />
+      {/* The skyline spans the whole width and rises behind the text above it; the text sits on top. */}
+      <LineArt art="zurich" className="relative z-0 -mt-16 w-full text-white/25 sm:-mt-32 lg:-mt-48" />
     </footer>
   );
 };
