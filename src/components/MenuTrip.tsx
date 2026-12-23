@@ -53,7 +53,8 @@ function Station({ step, index }: { step: Step; index: number }) {
       <span className="trip-dot relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border border-border bg-background text-muted-foreground">
         <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
       </span>
-      <span className="trip-label opacity-50">
+      {/* The label stays fully readable at every stop; the dot alone shows how far the trip has come. */}
+      <span className="trip-label">
         <span className="block font-medium">{step.node}</span>
         <span className="block text-sm text-muted-foreground">{step.tech}</span>
       </span>
@@ -98,7 +99,6 @@ function pinScene(root: HTMLElement, stepCount: number) {
   stations.forEach((station, index) => {
     const at = Math.max(0, index - 0.15);
     timeline.to(station.querySelector(".trip-dot"), { backgroundColor: "var(--trip-on)", color: "white", borderColor: "rgb(0 0 0 / 0)", duration: 0.2 }, at);
-    timeline.to(station.querySelector(".trip-label"), { opacity: 1, duration: 0.2 }, at);
   });
   panels.forEach((panel, index) => {
     if (index > 0) timeline.to(panel, { autoAlpha: 1, y: 0, duration: 0.2, ease: "power2.out" }, index - 0.4);

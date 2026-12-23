@@ -25,7 +25,7 @@ export function MensaIndex({ groups }: { groups: readonly MensaGroup[] }) {
                   <button
                     type="button"
                     onClick={() => scrollToMensa(group.location)}
-                    className="flex w-full items-baseline justify-between gap-3 rounded-full px-3 py-1.5 text-left text-muted-foreground transition-colors duration-150 hover:bg-card hover:text-foreground"
+                    className="flex w-full items-baseline justify-between gap-3 rounded-full px-3 py-1.5 text-left text-muted-foreground transition-colors duration-150 hover:bg-card hover:text-foreground focus-visible:[outline-offset:-2px]"
                   >
                     <span className="truncate">{mensaName(group.location, t.dinner)}</span>
                     <span className="nums">{group.meals.length}</span>

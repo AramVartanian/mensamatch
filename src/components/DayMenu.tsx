@@ -39,6 +39,7 @@ export function DayMenu({ day, today, onSelect }: DayMenuProps) {
         </PopoverTrigger>
       </h2>
       <PopoverContent
+        aria-label={t.otherDay}
         align="start"
         onCloseAutoFocus={(event) => {
           if (wasPicked.current) event.preventDefault();

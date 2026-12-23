@@ -72,7 +72,7 @@ export function MensaSection({ group, role, isToday, minutes, pickedCodes, showA
           onClick={() => setIsOpen((open) => !open)}
           aria-expanded={isOpen}
           aria-controls={factsId}
-          className="group flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 pb-1 pt-3 text-left"
+          className="group flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 rounded-lg pb-1 pt-3 text-left focus-visible:[outline-offset:-2px]"
         >
           <span className="inline-flex items-baseline gap-2 text-xl font-medium tracking-[-0.01em] decoration-foreground/30 underline-offset-4 [@media(hover:hover)]:group-hover:underline">
             {name}

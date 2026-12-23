@@ -187,7 +187,9 @@ const Index = () => {
                   <RoleMenu role={role} onChange={(next) => updatePreferences({ role: next })} />
                   <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm sm:min-h-0">
                     {t.allergens}
+                    {/* Named on the switch itself: a label wrapped around a button is not read out by every screen reader. */}
                     <Switch
+                      aria-label={t.allergens}
                       checked={showAllergens}
                       onCheckedChange={(isOn) => updatePreferences({ showAllergens: isOn })}
                       className="h-5 w-9 data-[state=checked]:bg-foreground [&>span]:h-4 [&>span]:w-4 [&>span]:shadow-sm [&>span]:data-[state=checked]:translate-x-4"

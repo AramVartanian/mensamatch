@@ -60,7 +60,7 @@ function AllergenPicker({ options, avoided, onChange }: AllergenPickerProps) {
         </span>
         <Chevron />
       </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={6} className="w-[min(22rem,calc(100vw-2rem))] rounded-3xl p-4 shadow-lg">
+      <PopoverContent aria-label={t.allergens} align="start" sideOffset={6} className="w-[min(22rem,calc(100vw-2rem))] rounded-3xl p-4 shadow-lg">
         <div className="flex items-baseline justify-between gap-4">
           <p className="text-sm font-medium">{t.leaveOut}</p>
           {avoided.length > 0 && (
@@ -118,14 +118,16 @@ function CampusPicker({ campuses, chosen, onChange }: CampusPickerProps) {
         <span className="flex-1 text-left">{chosen ?? t.allCampuses}</span>
         <Chevron />
       </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={6} className="w-52 rounded-3xl p-1.5 shadow-lg">
-        <ul role="listbox" aria-label={t.campus}>
+      <PopoverContent aria-label={t.campus} align="start" sideOffset={6} className="w-52 rounded-3xl p-1.5 shadow-lg">
+        {/* Plain buttons that say which one is chosen: a listbox role would promise arrow keys this menu does not have. */}
+        <ul>
           {options.map((option) => {
             const isChosen = option.value === chosen;
             return (
-              <li key={option.label} role="option" aria-selected={isChosen}>
+              <li key={option.label}>
                 <button
                   type="button"
+                  aria-pressed={isChosen}
                   onClick={() => choose(option.value)}
                   className="flex h-10 w-full items-center justify-between rounded-full px-3.5 text-left text-sm transition-colors hover:bg-accent"
                 >
