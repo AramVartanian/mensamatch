@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
  * so the lines take the colour of the surrounding text (set it with a text-* class, e.g. text-white/15).
  */
 const ART = {
-  /** the ETH main building from the front, with its dome */
-  hg: { src: "/art/hg-lines.webp", ratio: "1272 / 488" },
+  /** the ETH main building from the Polyterrasse: the dome, the Semper centre and the side wings coming forward */
+  hg: { src: "/art/hg-front.webp", ratio: "1272 / 499" },
   /** the Zurich skyline along the Limmat, with the ETH dome on the hill */
   zurich: { src: "/art/zh-lines.webp", ratio: "1344 / 390" },
 } as const;
