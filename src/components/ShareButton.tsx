@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/site";
 import { useEffect, useRef, useState } from "react";
 import { Check, Share2 } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
@@ -54,7 +55,7 @@ export function ShareButton({
       kind,
       dateLabel,
       role,
-      host: window.location.host,
+      host: new URL(siteOrigin()).host,
       t,
     })
       .then((file) => isCurrent && setCard(file))

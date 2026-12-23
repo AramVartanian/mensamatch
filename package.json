@@ -13,10 +13,17 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.server.json",
     "preview": "vite preview",
     "eval:picker": "tsx --env-file-if-exists=.env.local scripts/eval-picker.ts",
-    "eval:snapshot": "tsx scripts/eval-snapshot.ts"
+    "eval:snapshot": "tsx scripts/eval-snapshot.ts",
+    "build:app": "VITE_APP_SHELL=ios vite build --outDir dist-app --emptyOutDir",
+    "cap": "npx -y node@24 node_modules/@capacitor/cli/bin/capacitor",
+    "ios": "npm run build:app && npm run cap -- sync ios && npm run cap -- open ios"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
     "@fontsource-variable/funnel-display": "^5.3.1",
     "@fontsource-variable/funnel-sans": "^5.3.1",
     "@gsap/react": "^2.1.2",
@@ -75,6 +82,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
     "@types/node": "^22.16.5",

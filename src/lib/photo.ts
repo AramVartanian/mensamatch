@@ -14,8 +14,8 @@ export type PhotoSize = keyof typeof PHOTO_WIDTHS;
  * The addresses to try for a photo, best first: the resized one, then the original.
  * The original covers local development, where nothing resizes, and the day Vercel's free monthly amount is used up.
  */
-export function photoSources(url: string | undefined, size: PhotoSize, canResize: boolean): string[] {
+export function photoSources(url: string | undefined, size: PhotoSize, canResize: boolean, origin = ""): string[] {
   if (!url) return [];
   if (!canResize || !isEthPhoto(url)) return [url];
-  return [`/_vercel/image?url=${encodeURIComponent(url)}&w=${PHOTO_WIDTHS[size]}&q=${PHOTO_QUALITY}`, url];
+  return [`${origin}/_vercel/image?url=${encodeURIComponent(url)}&w=${PHOTO_WIDTHS[size]}&q=${PHOTO_QUALITY}`, url];
 }

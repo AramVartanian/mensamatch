@@ -31,3 +31,4 @@ build-server
 
 # Test coverage reports
 coverage
+dist-app

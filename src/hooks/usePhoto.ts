@@ -1,3 +1,4 @@
+import { IS_APP, SITE_URL } from "@/lib/site";
 import { useCallback, useState } from "react";
 import { photoSources, type PhotoSize } from "@/lib/photo";
 
@@ -13,7 +14,7 @@ interface Photo {
 export function usePhoto(url: string | undefined, size: PhotoSize): Photo {
   // Remembered by address, so another photo in the same place starts afresh.
   const [failed, setFailed] = useState<readonly string[]>([]);
-  const src = photoSources(url, size, import.meta.env.PROD).find((source) => !failed.includes(source));
+  const src = photoSources(url, size, import.meta.env.PROD, IS_APP ? SITE_URL : "").find((source) => !failed.includes(source));
 
   const onError = useCallback(() => {
     if (src) setFailed((known) => (known.includes(src) ? known : [...known, src]));

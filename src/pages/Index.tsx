@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { SavedMenuNote } from "@/components/SavedMenuNote";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { AskBar } from "@/components/AskBar";
 import { DayMenu } from "@/components/DayMenu";
@@ -18,7 +19,10 @@ import { DAY_PARAM, useMenuDay } from "@/hooks/useMenuDay";
 import { usePicker, usePickerEnabled, type Picker } from "@/hooks/usePicker";
 import { usePreferences } from "@/hooks/usePreferences";
 import { NO_FILTERS, dishTitle, allergensOf, campusesOf, closedOn, countActiveFilters, filterGroups, groupByMensa, longDate, matchesFilters, weekdayLong, type Filters } from "@/lib/menu";
-import { siteOrigin } from "@/lib/site";
+import { IS_APP, siteOrigin } from "@/lib/site";
+
+// The reminder only exists in the app, so the site never downloads the notification code.
+const LunchReminder = lazy(() => import("@/components/LunchReminder").then((module) => ({ default: module.LunchReminder })));
 
 const DISH_PARAM = "dish";
 
@@ -201,7 +205,9 @@ const Index = () => {
 
             {menu.isPending && <MenuLoading />}
 
-            {menu.isError && (
+            {menu.isError && menu.data && <SavedMenuNote updatedAt={menu.dataUpdatedAt} />}
+
+            {menu.isError && !menu.data && (
               <MenuMessage title={t.menuFailedTitle} action={{ label: t.tryAgain, onClick: () => void menu.refetch() }}>
                 {t.menuFailedBody}
               </MenuMessage>
@@ -237,6 +243,11 @@ const Index = () => {
               </p>
             )}
 
+            {IS_APP && (
+              <Suspense fallback={null}>
+                <LunchReminder menuVersion={menu.dataUpdatedAt} />
+              </Suspense>
+            )}
           </div>
         </div>
       </main>

@@ -87,9 +87,12 @@ const apiDevServer = (): Plugin => ({
 // After the build, give the static pages their own HTML head (title, language, canonical, hreflang) and write the sitemap.
 // The menu pages have no file here: api/page.ts renders them, and a file would be served in its place.
 // The plain index.html stays as the fallback for every other address, with the English start page's head.
+/** The app build (`npm run build:app`) carries the pages into the iPhone app; it needs no search pages or server shell. */
+const isAppBuild = Boolean(process.env.VITE_APP_SHELL);
+
 const seoPages = (): Plugin => ({
   name: "seo-pages",
-  apply: (_config, { command, isSsrBuild }) => command === "build" && !isSsrBuild,
+  apply: (_config, { command, isSsrBuild }) => command === "build" && !isSsrBuild && !isAppBuild,
   async closeBundle() {
     const outDir = path.resolve(__dirname, "dist");
     const html = await readFile(path.join(outDir, "index.html"), "utf8");
@@ -119,7 +122,7 @@ const SERVER_TYPES = `export function createPageHandler(deps: {
 // (with the hashed file names) without reading files at run time.
 const serverTemplate = (): Plugin => ({
   name: "server-template",
-  apply: (_config, { command, isSsrBuild }) => command === "build" && Boolean(isSsrBuild),
+  apply: (_config, { command, isSsrBuild }) => command === "build" && Boolean(isSsrBuild) && !isAppBuild,
   async closeBundle() {
     const html = await readFile(path.resolve(__dirname, "dist/index.html"), "utf8");
     const outDir = path.resolve(__dirname, "build-server");

@@ -1,3 +1,4 @@
+import { SavedMenuNote } from "@/components/SavedMenuNote";
 import { useParams } from "react-router-dom";
 import { DayMenu } from "@/components/DayMenu";
 import { DishRow } from "@/components/DishRow";
@@ -24,7 +25,7 @@ function MensaMenu({ mensa }: { mensa: MensaEntry }) {
   // Lunch and the evening service are separate groups of the same mensa.
   const groups = groupByMensa(meals).filter((group) => mensaByLocation(group.location)?.slug === mensa.slug);
   const shareDay = { date: day, label: longDate(day, t.locale) };
-  const hasFailed = menu.isError || (menu.isSuccess && !menu.data.sources.eth);
+  const hasFailed = (menu.isError && !menu.data) || (menu.isSuccess && !menu.data.sources.eth);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -43,6 +44,7 @@ function MensaMenu({ mensa }: { mensa: MensaEntry }) {
         </div>
 
         {menu.isPending && <MenuLoading />}
+        {menu.isError && menu.data && <SavedMenuNote updatedAt={menu.dataUpdatedAt} />}
         {hasFailed && (
           <MenuMessage title={t.menuFailedTitle} action={{ label: t.tryAgain, onClick: () => void menu.refetch() }}>
             {t.menuFailedBody}

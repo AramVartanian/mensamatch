@@ -1,4 +1,7 @@
-import { ChevronDown, Dumbbell } from "lucide-react";
+import { siteOrigin } from "@/lib/site";
+import { ChevronDown, Dumbbell, Heart } from "lucide-react";
+import { favouriteKey, toggleFavourite } from "@/lib/favourites";
+import { useFavourites } from "@/hooks/useFavourites";
 import { useEffect, useId, useRef, useState } from "react";
 import { PRICE_ROLES, allergenList, counterName, dishTitle, formatPrice, isPer100g, isVegan, isVegetarian, priceFor, sideDishes, type Meal, type PriceRole } from "@/lib/menu";
 import { DietMark, type MarkedDiet } from "./DietMark";
@@ -112,6 +115,7 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
   };
 
   const title = dishTitle(meal.name);
+  const isFavourite = useFavourites().has(favouriteKey(meal));
 
   // The whole row opens and closes the dish: the toggle is the title, and its ::after covers the row. The share
   // button sits above that layer, so it stays its own control.
@@ -142,6 +146,12 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
               {title}
             </button>
             {diet && <DietMark diet={diet} />}
+            {isFavourite && (
+              <>
+                <Heart className="h-3.5 w-3.5 shrink-0 translate-y-0.5 fill-current text-foreground" aria-hidden="true" />
+                <span className="sr-only">{t.favouriteSr}</span>
+              </>
+            )}
           </span>
           {sides && <span className="mt-0.5 block text-sm text-muted-foreground">{sides}</span>}
           {(counter || showAllergens || isRich) && (
@@ -182,8 +192,17 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
                   </span>
                 )}
                 {hasOpened && (
-                  <span className="relative z-10 -ml-3 mt-2 block w-fit">
-                    <ShareButton meals={[meal]} kind="dish" dateLabel={day.label} role={role} url={dishShareUrl(`${window.location.origin}/${lang}`, day.date, code)} label={t.shareThisDish} />
+                  <span className="relative z-10 -ml-3 mt-2 flex w-fit flex-wrap">
+                    <ShareButton meals={[meal]} kind="dish" dateLabel={day.label} role={role} url={dishShareUrl(`${siteOrigin()}/${lang}`, day.date, code)} label={t.shareThisDish} />
+                    <button
+                      type="button"
+                      aria-pressed={isFavourite}
+                      onClick={() => toggleFavourite(meal)}
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors [transition-duration:var(--dur-fast)] hover:bg-tint hover:text-foreground aria-pressed:text-foreground"
+                    >
+                      <Heart className={cn("h-4 w-4", isFavourite && "fill-current")} aria-hidden="true" />
+                      {isFavourite ? t.favouriteSaved : t.favouriteSave}
+                    </button>
                   </span>
                 )}
               </span>

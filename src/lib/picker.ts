@@ -1,3 +1,4 @@
+import { serverUrl } from "./site";
 // The browser's side of the AI picker: ask the server, check what comes back, and turn every way it can go
 // into one of a few outcomes the page knows how to show.
 import { z } from "zod";
@@ -6,7 +7,7 @@ import type { Filters, PriceRole } from "./menu";
 
 export const MAX_WISH_CHARS = 300;
 export const MIN_WISH_CHARS = 2;
-const PICKER_URL = "/api/recommend";
+const PICKER_URL = serverUrl("/api/recommend");
 
 const answerSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("picks"), picks: z.array(z.object({ code: z.string().min(1), reason: z.string() })).min(1).max(3) }),

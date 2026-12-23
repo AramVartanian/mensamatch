@@ -2,8 +2,16 @@
 export const SITE_NAME = "MensaMatch";
 /** The public address of the site, for canonical links, the sitemap and pages rendered on the server. */
 export const SITE_URL = "https://mensamatch.vercel.app";
-/** Where this copy of the site runs: the browser's own address, so links shared from a preview stay on it. */
-export const siteOrigin = (): string => (typeof window === "undefined" ? SITE_URL : window.location.origin);
+/** True in the iPhone and iPad app, which carries the pages with it and asks the live site for menus and picks. */
+// Optional, because the build config reads this file too, before Vite has set up its env.
+export const IS_APP = import.meta.env?.VITE_APP_SHELL === "ios";
+/**
+ * Where this copy of the site runs: the browser's own address, so links shared from a preview stay on it.
+ * The app's own address only exists on the phone, so it shares and asks the public site instead.
+ */
+export const siteOrigin = (): string => (typeof window === "undefined" || IS_APP ? SITE_URL : window.location.origin);
+/** A server address like "/api/meals": as it is on the site, on the public site in the app. */
+export const serverUrl = (path: string): string => (IS_APP ? `${SITE_URL}${path}` : path);
 export const MAKER_NAME = "Aram Vartanian";
 export const MAKER_GITHUB_URL = "https://github.com/AramVartanian";
 /** ETH's EduApp, which holds the digital ETH card the mensa tills accept for student prices. */
