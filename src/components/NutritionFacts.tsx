@@ -30,33 +30,16 @@ function extrasOf(nutrition: Nutrition, t: Messages): string[] {
   ].filter((part): part is string => part !== null);
 }
 
-/** In an opened dish: four rounded tiles, then sugar and salt and the note that these are per 100 g. */
-export function NutritionTiles({ nutrition }: { nutrition: Nutrition }) {
+/** In an opened dish, under the chips: sugar and salt, and the note that the numbers are per 100 g. */
+export function NutritionExtras({ nutrition, className }: { nutrition: Nutrition; className?: string }) {
   const { t } = useI18n();
-  const extras = extrasOf(nutrition, t);
   return (
-    <div>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {factsOf(nutrition, t).map(({ key, icon: Icon, value, unit, label }) => (
-          <li key={key} className="flex items-center gap-3 rounded-2xl bg-tint px-3.5 py-3">
-            <Icon className="h-[1.125rem] w-[1.125rem] shrink-0 text-foreground/70" strokeWidth={1.75} aria-hidden="true" />
-            <span className="min-w-0">
-              <span className="nums block font-medium leading-tight">
-                {value}
-                <span className="ml-0.5 text-sm font-normal text-muted-foreground">{unit}</span>
-              </span>
-              <span className="block text-xs text-muted-foreground">{label}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="nums mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
-        {extras.map((extra) => (
-          <span key={extra} className="text-foreground/80">{extra}</span>
-        ))}
-        <span>{t.nutritionNote}</span>
-      </p>
-    </div>
+    <p className={cn("nums flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground", className)}>
+      {extrasOf(nutrition, t).map((extra) => (
+        <span key={extra} className="text-foreground/80">{extra}</span>
+      ))}
+      <span>{t.nutritionNote}</span>
+    </p>
   );
 }
 

@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { PRICE_ROLES, allergenList, counterName, dishTitle, formatPrice, isPer100g, isVegan, isVegetarian, priceFor, sideDishes, type Meal, type PriceRole } from "@/lib/menu";
 import { DietMark, type MarkedDiet } from "./DietMark";
 import { isProteinRich } from "@/lib/nutrition";
-import { NutritionChips, NutritionTiles } from "./NutritionFacts";
+import { NutritionChips, NutritionExtras } from "./NutritionFacts";
 import { useI18n } from "@/hooks/useI18n";
 import { usePhoto } from "@/hooks/usePhoto";
 import { cn } from "@/lib/utils";
@@ -49,27 +49,28 @@ function ProteinMark() {
   );
 }
 
-/** The dish photo in the row. A dish without one, or one whose photo fails to load, keeps a quiet empty square so the rows stay aligned. */
-function DishPhoto({ url }: { url: string | undefined }) {
-  const { imageProps } = usePhoto(url, "small");
+/**
+ * The dish photo. It grows when the dish is opened, so the opened dish is the same row, only bigger. A dish without a
+ * photo, or one whose photo fails to load, keeps a quiet empty square so the rows stay aligned. Multiply drops the
+ * white behind the bowls.
+ */
+function DishPhoto({ url, isOpen, hasOpened, alt }: { url: string | undefined; isOpen: boolean; hasOpened: boolean; alt: string }) {
+  // The sharp version is only fetched once the dish has been opened.
+  const { imageProps } = usePhoto(url, hasOpened ? "large" : "small");
 
   return (
-    <span className={cn("block h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24", !imageProps && "bg-muted")}>
+    <span
+      className={cn(
+        "block shrink-0 overflow-hidden rounded-2xl transition-[width,height] [transition-duration:var(--dur-medium)] ease-out",
+        isOpen ? "h-28 w-28 sm:h-44 sm:w-44 sm:rounded-3xl" : "h-[4.5rem] w-[4.5rem] sm:h-24 sm:w-24",
+        !imageProps && "bg-muted",
+      )}
+    >
       {imageProps && (
-        <img {...imageProps} alt="" loading="lazy" decoding="async" width={96} height={96} className="h-full w-full object-cover mix-blend-multiply transition-transform [transition-duration:var(--dur-slide)] [transition-timing-function:var(--ease-glide)] group-hover:scale-[1.06]" />
+        <img {...imageProps} alt={isOpen ? alt : ""} loading="lazy" decoding="async" width={176} height={176} className="h-full w-full object-cover mix-blend-multiply transition-transform [transition-duration:var(--dur-slide)] [transition-timing-function:var(--ease-glide)] group-hover:scale-[1.06]" />
       )}
     </span>
   );
-}
-
-/**
- * The photo of an opened dish. Square, like the row's photo, so every opened dish lines up. Bowl shots on white are
- * already square; wider photos (the buffets) are cropped from the middle. Multiply drops the white behind the bowls.
- */
-function LargePhoto({ url, alt }: { url: string | undefined; alt: string }) {
-  const { imageProps } = usePhoto(url, "large");
-  if (!imageProps) return null;
-  return <img {...imageProps} alt={alt} loading="lazy" decoding="async" width={224} height={224} className="h-56 w-56 shrink-0 rounded-3xl object-cover mix-blend-multiply" />;
 }
 
 /** One dish. The row shows what decides lunch (photo, dish, sides, counter, allergens, your price); pressing it opens the large photo and all prices. */
@@ -110,19 +111,19 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
     setHasOpened(true);
   };
 
+  const title = dishTitle(meal.name);
+
+  // The whole row opens and closes the dish: the toggle is the title, and its ::after covers the row. The share
+  // button sits above that layer, so it stays its own control.
   return (
     <li ref={rowRef} className="scroll-mt-40 border-b border-border last:border-b-0">
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={isOpen}
-        aria-controls={detailsId}
+      <div
         className={cn(
-          "group grid w-full items-start gap-x-3 py-3.5 text-left transition-colors duration-150 hover:bg-hover sm:-mx-3 sm:w-[calc(100%+1.5rem)] sm:gap-x-4 sm:rounded-2xl sm:px-3",
+          "group relative grid w-full items-start gap-x-3 py-3.5 transition-colors duration-150 hover:bg-hover has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-[oklch(var(--ring))] sm:-mx-3 sm:w-[calc(100%+1.5rem)] sm:gap-x-4 sm:rounded-2xl sm:px-3",
           hasPhotoColumn ? "grid-cols-[auto_1fr_auto_auto]" : "grid-cols-[1fr_auto_auto]",
         )}
       >
-        {hasPhotoColumn && <DishPhoto url={meal.image_url} />}
+        {hasPhotoColumn && <DishPhoto url={meal.image_url} isOpen={isOpen} hasOpened={hasOpened} alt={`${title}, ${meal.location}`} />}
         <span className="min-w-0">
           <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
             {isPicked && (
@@ -131,7 +132,15 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
                 <span className="sr-only">{t.pickedSr}</span>
               </>
             )}
-            <span className="font-medium">{dishTitle(meal.name)}</span>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-expanded={isOpen}
+              aria-controls={detailsId}
+              className="text-left font-medium outline-none after:absolute after:inset-0 after:content-[''] sm:after:rounded-2xl"
+            >
+              {title}
+            </button>
             {diet && <DietMark diet={diet} />}
           </span>
           {sides && <span className="mt-0.5 block text-sm text-muted-foreground">{sides}</span>}
@@ -147,55 +156,45 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
             </span>
           )}
           {meal.nutrition && <NutritionChips nutrition={meal.nutrition} compact className="mt-2.5" />}
+
+          {/* Opened: only what the row does not show yet. */}
+          <span id={detailsId} className="reveal" data-open={isOpen} aria-hidden={!isOpen}>
+            <span className={cn("transition-[visibility] duration-200", isOpen ? "visible" : "invisible")}>
+              <span className="block pt-3 text-sm">
+                {meal.nutrition && <NutritionExtras nutrition={meal.nutrition} />}
+                <span className="nums mt-3 flex flex-wrap gap-x-5 gap-y-0.5">
+                  {PRICE_ROLES.map((option) => (
+                    <span key={option}>
+                      <span className="text-muted-foreground">{t.roleShort[option]}</span> {formatPrice(priceFor(meal, option)) || t.unknown}
+                    </span>
+                  ))}
+                  {isPer100g(meal) && <span className="basis-full text-muted-foreground">{t.soldByWeight}</span>}
+                </span>
+                {!showAllergens && (
+                  // Hidden from the list, the allergens are still one tap away.
+                  <span className="mt-1 block">
+                    <span className="text-muted-foreground">{t.allergens}</span> {allergens.length > 0 ? allergens.join(", ") : t.noneListedLong}
+                  </span>
+                )}
+                {!meal.nutrition && (
+                  <span className="mt-1 block">
+                    <span className="text-muted-foreground">{t.per100g}</span> {t.nutritionNotListed}
+                  </span>
+                )}
+                {hasOpened && (
+                  <span className="relative z-10 -ml-3 mt-2 block w-fit">
+                    <ShareButton meals={[meal]} kind="dish" dateLabel={day.label} role={role} url={dishShareUrl(`${window.location.origin}/${lang}`, day.date, code)} label={t.shareThisDish} />
+                  </span>
+                )}
+              </span>
+            </span>
+          </span>
         </span>
         <span className="nums text-right font-medium">
           {price || <span className="text-sm font-normal text-muted-foreground">{t.noPrice}</span>}
           {price && isPer100g(meal) && <span className="block whitespace-nowrap text-xs font-normal text-muted-foreground">{t.pricePer100g}</span>}
         </span>
         <ChevronDown className={cn("mt-1 h-4 w-4 text-muted-foreground transition-transform duration-200 ease-out", isOpen && "rotate-180")} aria-hidden="true" />
-      </button>
-
-      <div id={detailsId} className="reveal" data-open={isOpen} aria-hidden={!isOpen}>
-        <div className={cn("transition-[visibility] duration-200", isOpen ? "visible" : "invisible")}>
-          <div className="flex flex-col gap-4 pb-5 pt-2 sm:flex-row sm:gap-6">
-            {hasOpened && <LargePhoto url={meal.image_url} alt={`${dishTitle(meal.name)}, ${meal.location}`} />}
-            <dl className="grid flex-1 grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 self-start text-sm">
-              <dt className="text-muted-foreground">{t.prices}</dt>
-              <dd className="nums flex flex-wrap gap-x-5 gap-y-0.5">
-                {PRICE_ROLES.map((option) => (
-                  <span key={option}>
-                    <span className="text-muted-foreground">{t.roleShort[option]}</span> {formatPrice(priceFor(meal, option)) || t.unknown}
-                  </span>
-                ))}
-                {isPer100g(meal) && <span className="basis-full text-muted-foreground">{t.soldByWeight}</span>}
-              </dd>
-              {!meal.nutrition && (
-                <>
-                  <dt className="text-muted-foreground">{t.per100g}</dt>
-                  <dd>{t.nutritionNotListed}</dd>
-                </>
-              )}
-              {!showAllergens && (
-                // Hidden from the list, the allergens are still one tap away.
-                <>
-                  <dt className="text-muted-foreground">{t.allergens}</dt>
-                  <dd>{allergens.length > 0 ? allergens.join(", ") : t.noneListedLong}</dd>
-                </>
-              )}
-              {meal.nutrition && (
-                <dd className="col-span-2 mt-3">
-                  <p className="mb-2 font-medium">{t.macros}</p>
-                  <NutritionTiles nutrition={meal.nutrition} />
-                </dd>
-              )}
-              {hasOpened && (
-                <dd className="col-span-2 -ml-3 mt-2">
-                  <ShareButton meals={[meal]} kind="dish" dateLabel={day.label} role={role} url={dishShareUrl(`${window.location.origin}/${lang}`, day.date, code)} label={t.shareThisDish} />
-                </dd>
-              )}
-            </dl>
-          </div>
-        </div>
       </div>
     </li>
   );
