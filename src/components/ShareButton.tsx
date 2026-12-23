@@ -78,7 +78,11 @@ export function ShareButton({
   };
 
   const share = async () => {
+    // On a laptop the system share menu sends the picture and the message as two separate items, so it opens the
+    // preview instead. Phones get their own share sheet, which sends both together.
+    const isPhone = window.matchMedia("(pointer: coarse)").matches;
     const canShareCard =
+      isPhone &&
       card !== null &&
       typeof navigator.share === "function" &&
       navigator.canShare?.({ files: [card] }) === true;

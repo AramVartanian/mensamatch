@@ -1,5 +1,6 @@
 import type { Messages } from "./i18n";
-import { dishTitle, formatPrice, isPer100g, mensaName, priceFor, sideDishes, type Meal, type PriceRole } from "./menu";
+import { PRICE_ROLES, dishTitle, formatPrice, isPer100g, mensaName, priceFor, sideDishes, type Meal, type PriceRole } from "./menu";
+import { grams } from "./nutrition";
 import { wrapLines, type ShareKind } from "./share";
 import { SITE_NAME } from "./site";
 
@@ -115,8 +116,25 @@ function drawNumber(context: CanvasRenderingContext2D, number: number, x: number
   context.textBaseline = "alphabetic";
 }
 
-/** Draws a photo filling the box, cropped from its centre. Without one, a quiet tinted box. */
-function drawPhoto(context: CanvasRenderingContext2D, photo: HTMLImageElement | null, x: number, y: number, width: number, height: number, radius: number) {
+/**
+ * Draws a photo into the box. "cover" fills it, cropped from the centre; "contain" shows the whole photo on white,
+ * which suits the bowl shots taken on white. Without a photo, a quiet tinted box.
+ */
+function drawPhoto(context: CanvasRenderingContext2D, photo: HTMLImageElement | null, x: number, y: number, width: number, height: number, radius: number, fit: "cover" | "contain" = "cover") {
+  if (photo && fit === "contain") {
+    // The whole photo, as large as the box allows, with its own rounded corners.
+    const scale = Math.min(width / photo.naturalWidth, height / photo.naturalHeight);
+    const drawWidth = photo.naturalWidth * scale;
+    const drawHeight = photo.naturalHeight * scale;
+    const left = x + (width - drawWidth) / 2;
+    const top = y + (height - drawHeight) / 2;
+    context.save();
+    roundedRect(context, left, top, drawWidth, drawHeight, radius);
+    context.clip();
+    context.drawImage(photo, left, top, drawWidth, drawHeight);
+    context.restore();
+    return;
+  }
   context.save();
   roundedRect(context, x, y, width, height, radius);
   context.clip();
@@ -176,41 +194,92 @@ function drawDish(context: CanvasRenderingContext2D, meal: Meal, photo: HTMLImag
   }
 }
 
-/** One dish alone: a large photo across the card, the name, sides, mensa and price under it. */
+/** A small rounded label, like the chips on the page. Returns its width. */
+function drawChip(context: CanvasRenderingContext2D, text: string, x: number, y: number): number {
+  const height = 52;
+  const width = context.measureText(text).width + 40;
+  context.fillStyle = TINT;
+  roundedRect(context, x, y, width, height, height / 2);
+  context.fill();
+  context.fillStyle = NAVY;
+  context.textBaseline = "middle";
+  context.fillText(text, x + 20, y + height / 2 + 1);
+  context.textBaseline = "alphabetic";
+  return width;
+}
+
+/**
+ * One dish alone, laid out like its opened row on the page: the whole photo, then the name and sides wrapped onto as
+ * many lines as they need, the mensa, the four numbers per 100 g, and the three prices with the sender's in front.
+ */
 function drawLargeDish(context: CanvasRenderingContext2D, meal: Meal, photo: HTMLImageElement | null, top: number, height: number, input: ShareCardInput) {
   const { role, t } = input;
   const width = WIDTH - MARGIN * 2;
-  const pad = 32;
+  const pad = 40;
   const inner = width - pad * 2;
+  const left = MARGIN + pad;
   const measure = (text: string) => context.measureText(text).width;
   context.fillStyle = "white";
   roundedRect(context, MARGIN, top, width, height, 44);
   context.fill();
-  const photoHeight = height - 300;
-  drawPhoto(context, photo, MARGIN + pad, top + pad, inner, photoHeight, 44 - pad / 2);
 
-  const left = MARGIN + pad;
-  let y = top + pad + photoHeight + 74;
+  const photoHeight = 340;
+  drawPhoto(context, photo, left, top + pad, inner, photoHeight, 28, "contain");
+
+  let y = top + pad + photoHeight + 72;
   context.textBaseline = "alphabetic";
-  context.font = `600 56px ${DISPLAY}`;
+  context.font = `600 54px ${DISPLAY}`;
   context.fillStyle = NAVY;
-  context.fillText(wrapLines(dishTitle(meal.name), inner, measure, 1)[0] ?? "", left, y);
-
-  const sides = sideDishes(meal.description);
-  context.font = `400 32px ${SANS}`;
-  context.fillStyle = MUTED;
-  if (sides) {
-    y += 52;
-    context.fillText(wrapLines(sides, inner, measure, 1)[0] ?? "", left, y);
+  for (const line of wrapLines(dishTitle(meal.name), inner, measure, 2)) {
+    context.fillText(line, left, y);
+    y += 62;
   }
-  y += 48;
-  context.fillText(wrapLines(`${mensaName(meal.location, t.dinner)}, ${meal.campus}`, inner, measure, 1)[0] ?? "", left, y);
 
-  const price = priceText(meal, role, t);
-  if (price) {
-    context.font = `600 40px ${SANS}`;
+  context.font = `400 30px ${SANS}`;
+  context.fillStyle = MUTED;
+  const sides = sideDishes(meal.description);
+  if (sides) {
+    y += 4;
+    for (const line of wrapLines(sides, inner, measure, 2)) {
+      context.fillText(line, left, y);
+      y += 40;
+    }
+  }
+  context.fillText(`${mensaName(meal.location, t.dinner)}, ${meal.campus}`, left, y + 4);
+  y += 36;
+
+  if (meal.nutrition) {
+    const { kcal, protein, carbs, fat } = meal.nutrition;
+    context.font = `500 26px ${SANS}`;
+    const chips = [`${Math.round(kcal)} kcal`, `${grams(protein)} g ${t.nutrients.protein}`, `${grams(carbs)} g ${t.nutrients.carbs}`, `${grams(fat)} g ${t.nutrients.fat}`];
+    let x = left;
+    for (const chip of chips) {
+      if (x + measure(chip) + 40 > left + inner) break;
+      x += drawChip(context, chip, x, y) + 12;
+    }
+    y += 52;
+  }
+
+  // The sender's price large, the other two beside it, right under the numbers.
+  const bottom = Math.min(top + height - pad, y + 76);
+  const own = priceText(meal, role, t);
+  context.textBaseline = "alphabetic";
+  let x = left;
+  if (own) {
+    context.font = `600 44px ${SANS}`;
     context.fillStyle = NAVY;
-    context.fillText(price, left, top + height - pad - 6);
+    context.fillText(own, x, bottom);
+    x += measure(own) + 32;
+  }
+  context.font = `400 28px ${SANS}`;
+  context.fillStyle = MUTED;
+  for (const option of PRICE_ROLES.filter((option) => option !== role)) {
+    const price = formatPrice(priceFor(meal, option));
+    if (!price) continue;
+    const text = `${t.roleShort[option]} ${price}`;
+    if (x + measure(text) > left + inner) break;
+    context.fillText(text, x, bottom);
+    x += measure(text) + 28;
   }
 }
 
@@ -240,8 +309,8 @@ export async function buildShareCard(input: ShareCardInput): Promise<File | null
   context.fillStyle = "rgb(255 255 255 / 0.72)";
   context.fillText(input.dateLabel, MARGIN, 364);
 
-  const listTop = 430;
-  const listBottom = HEIGHT - 170;
+  const listTop = 410;
+  const listBottom = HEIGHT - 150;
   const gap = 28;
   const height = Math.min(340, (listBottom - listTop - gap * (meals.length - 1)) / Math.max(1, meals.length));
   if (meals.length === 1) drawLargeDish(context, meals[0], photos[0] ?? null, listTop, listBottom - listTop, input);

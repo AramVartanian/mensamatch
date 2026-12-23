@@ -15,6 +15,16 @@ interface SharePreviewProps {
 type Done = "message" | "picture" | null;
 
 const DONE_FOR_MS = 2000;
+/** Apps that take a message through their address, so it arrives ready to send. The picture is pasted in after. */
+function sendTargets(message: string, subject: string, emailLabel: string): { name: string; href: string }[] {
+  const text = encodeURIComponent(message);
+  return [
+    { name: "WhatsApp", href: `https://wa.me/?text=${text}` },
+    { name: "Telegram", href: `https://t.me/share/url?text=${text}` },
+    { name: emailLabel, href: `mailto:?subject=${encodeURIComponent(subject)}&body=${text}` },
+  ];
+}
+
 const canCopyPicture = (): boolean => typeof ClipboardItem !== "undefined" && typeof navigator.clipboard?.write === "function";
 
 /**
@@ -63,13 +73,14 @@ export function SharePreview({ open, onOpenChange, card, message }: SharePreview
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] max-w-[26rem] overflow-y-auto rounded-[1.75rem] p-5 sm:p-6">
+      <DialogContent className="max-h-[92dvh] max-w-[26rem] overflow-y-auto rounded-[1.75rem] p-5 md:max-w-[44rem] md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-6 md:p-6 md:[&>*]:col-start-2">
         <DialogTitle className="pr-8 text-xl font-medium tracking-[-0.01em]">{t.sharePreviewTitle}</DialogTitle>
         <DialogDescription>{t.sharePreviewHint}</DialogDescription>
 
-        <div className="mt-1 aspect-[4/5] w-full overflow-hidden rounded-[1.25rem] bg-tint">
+        {/* On a laptop the picture stands on the left, beside the message and the buttons. */}
+        <div className="mt-1 aspect-[4/5] w-full overflow-hidden rounded-[1.25rem] bg-tint md:!col-start-1 md:row-span-5 md:row-start-1 md:mt-0">
           {cardUrl ? (
-            <img src={cardUrl} alt="" className="h-full w-full object-cover" />
+            <img src={cardUrl} alt="" className="h-full w-full object-contain" />
           ) : (
             <div className="grid h-full place-items-center text-muted-foreground">
               <ImageIcon className="h-6 w-6 animate-pulse" aria-hidden="true" />
@@ -84,7 +95,7 @@ export function SharePreview({ open, onOpenChange, card, message }: SharePreview
             <span aria-live="polite">{done === "message" ? t.shareCopiedMessage : t.shareCopyMessage}</span>
           </button>
           {canCopyPicture() ? (
-            <button type="button" disabled={!card} onClick={() => void copyPicture()} className={cn(button, "bg-tint hover:bg-tint/70")}>
+            <button type="button" disabled={!card} onClick={() => void copyPicture()} className={cn(button, "bg-tint hover:bg-hover")}>
               {done === "picture" ? <Check className="h-4 w-4" aria-hidden="true" /> : <ImageIcon className="h-4 w-4" aria-hidden="true" />}
               <span aria-live="polite">{done === "picture" ? t.shareCopiedPicture : t.shareCopyPicture}</span>
             </button>
@@ -94,11 +105,22 @@ export function SharePreview({ open, onOpenChange, card, message }: SharePreview
             href={cardUrl ?? undefined}
             download="mensamatch.png"
             aria-disabled={!cardUrl}
-            className={cn(button, "bg-tint hover:bg-tint/70", !cardUrl && "pointer-events-none opacity-50")}
+            className={cn(button, "bg-tint hover:bg-hover", !cardUrl && "pointer-events-none opacity-50")}
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>{t.shareSavePicture}</span>
           </a>
+        </div>
+
+        <div className="border-t border-border pt-4">
+          <p className="mb-2 text-sm text-muted-foreground">{t.shareSendWith}</p>
+          <div className="flex flex-wrap gap-2">
+            {sendTargets(message, t.shareTitle, t.shareEmail).map((target) => (
+              <a key={target.name} href={target.href} target="_blank" rel="noopener noreferrer" className={cn(button, "bg-tint hover:bg-hover")}>
+                {target.name}
+              </a>
+            ))}
+          </div>
         </div>
       </DialogContent>
     </Dialog>
