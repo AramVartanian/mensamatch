@@ -55,11 +55,25 @@ function descriptionFor(lang: Lang, page: string): string {
   return DESCRIPTIONS[lang][page === "/how-it-works" ? page : "/"];
 }
 
+/** What a chat app shows for a shared link to one dish, in place of the site's own card. */
+export interface LinkPreview {
+  title: string;
+  description: string;
+  /** an absolute address */
+  image: string;
+}
+
 /** The tags between the seo markers in index.html, for one page. */
-export function seoHead(lang: Lang, page: string): string {
+export function seoHead(lang: Lang, page: string, preview?: LinkPreview): string {
   const url = `${SITE_URL}${pathFor(lang, page)}`;
   const title = escapeAttr(pageTitle(lang, page));
   const description = escapeAttr(descriptionFor(lang, page));
+  const ogTitle = preview ? escapeAttr(preview.title) : title;
+  const ogDescription = preview ? escapeAttr(preview.description) : description;
+  // The dish photos come in their own sizes, so the size is only given for the site's card.
+  const image = preview
+    ? [`<meta property="og:image" content="${escapeAttr(preview.image)}" />`]
+    : [`<meta property="og:image" content="${SHARE_IMAGE}" />`, `<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`];
   const alternates = LANGS.map((other) => `<link rel="alternate" hreflang="${other}" href="${SITE_URL}${pathFor(other, page)}" />`);
   return [
     `<title>${title}</title>`,
@@ -67,14 +81,12 @@ export function seoHead(lang: Lang, page: string): string {
     `<link rel="canonical" href="${url}" />`,
     ...alternates,
     `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${pathFor("en", page)}" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:title" content="${ogTitle}" />`,
+    `<meta property="og:description" content="${ogDescription}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:locale" content="${lang === "de" ? "de_CH" : "en_GB"}" />`,
-    `<meta property="og:image" content="${SHARE_IMAGE}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    ...image,
     `<meta name="twitter:card" content="summary_large_image" />`,
   ].join("\n    ");
 }
@@ -82,11 +94,11 @@ export function seoHead(lang: Lang, page: string): string {
 const SEO_BLOCK = /<!-- seo:start -->[\s\S]*?<!-- seo:end -->/;
 
 /** index.html with the language and the seo block swapped for one page. Throws if the markers are missing. */
-export function renderPageHtml(html: string, lang: Lang, page: string): string {
+export function renderPageHtml(html: string, lang: Lang, page: string, preview?: LinkPreview): string {
   if (!SEO_BLOCK.test(html)) throw new Error("index.html has no <!-- seo:start --> ... <!-- seo:end --> block");
   return html
     .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
-    .replace(SEO_BLOCK, `<!-- seo:start -->\n    ${seoHead(lang, page)}\n    <!-- seo:end -->`);
+    .replace(SEO_BLOCK, () => `<!-- seo:start -->\n    ${seoHead(lang, page, preview)}\n    <!-- seo:end -->`);
 }
 
 /** sitemap.xml listing every public page with its language twins. */

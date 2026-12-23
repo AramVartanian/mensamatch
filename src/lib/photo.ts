@@ -5,6 +5,9 @@ const ETH_PHOTO = /^https:\/\/idapps\.ethz\.ch\/cookpit-pub-services\/v1\/images
 export const PHOTO_WIDTHS = { small: 384, large: 828 } as const;
 export const PHOTO_QUALITY = 75;
 
+/** True for a photo from ETH's own photo service, the only photos the site resizes or points other sites to. */
+export const isEthPhoto = (url: string | undefined): url is string => url !== undefined && ETH_PHOTO.test(url);
+
 export type PhotoSize = keyof typeof PHOTO_WIDTHS;
 
 /**
@@ -13,6 +16,6 @@ export type PhotoSize = keyof typeof PHOTO_WIDTHS;
  */
 export function photoSources(url: string | undefined, size: PhotoSize, canResize: boolean): string[] {
   if (!url) return [];
-  if (!canResize || !ETH_PHOTO.test(url)) return [url];
+  if (!canResize || !isEthPhoto(url)) return [url];
   return [`/_vercel/image?url=${encodeURIComponent(url)}&w=${PHOTO_WIDTHS[size]}&q=${PHOTO_QUALITY}`, url];
 }

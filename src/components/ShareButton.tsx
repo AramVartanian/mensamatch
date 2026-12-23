@@ -81,19 +81,18 @@ export function ShareButton({
     // On a laptop the system share menu sends the picture and the message as two separate items, so it opens the
     // preview instead. Phones get their own share sheet, which sends both together.
     const isPhone = window.matchMedia("(pointer: coarse)").matches;
+    // One dish travels as the message alone: its link shows the dish's photo in the chat, so it arrives as one item.
+    const sharesTextOnly = kind === "dish" && isPhone && typeof navigator.share === "function";
     const canShareCard =
+      !sharesTextOnly &&
       isPhone &&
       card !== null &&
       typeof navigator.share === "function" &&
       navigator.canShare?.({ files: [card] }) === true;
     // Without a share sheet that takes the picture, the preview shows both and lets them be copied one by one.
-    if (!canShareCard) return setPreviewOpen(true);
+    if (!sharesTextOnly && !canShareCard) return setPreviewOpen(true);
     try {
-      await navigator.share({
-        files: [card],
-        title: t.shareTitle,
-        text: message,
-      });
+      await navigator.share(sharesTextOnly || card === null ? { text: message } : { files: [card], title: t.shareTitle, text: message });
     } catch (error) {
       // Closing the share sheet is not a failure; anything else falls back to copying.
       if (error instanceof DOMException && error.name === "AbortError") return;

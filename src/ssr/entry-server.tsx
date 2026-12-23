@@ -9,6 +9,7 @@ import { splitLangPath } from "@/lib/langPath";
 import { mensaOfPath } from "@/lib/mensas";
 import { MAX_SKIP_DAYS, addDays, isIsoDate, nextWeekday, parseMenu, secondsUntilDayChanges, startDay, zurichNow, type MenuResponse, type ZurichNow } from "@/lib/menu";
 import { DEFAULT_PREFERENCES, preferencesFromCookie } from "@/lib/preferences";
+import { dishPreview } from "@/lib/dishPreview";
 import { renderPageHtml } from "@/lib/seoPages";
 import { isDateInRange } from "../../server/date-range";
 import { INITIAL_STATE_ID, serializeState, type InitialState } from "./initialState";
@@ -64,12 +65,12 @@ async function loadDayInTime(deps: PageDeps, now: ZurichNow, requested: string |
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<LoadedDay>((resolve) => {
     timer = setTimeout(() => {
-      deps.log({ event: "page_menu_timeout" });
+      deps.log({ event: "pageShellmenu_timeout" });
       resolve(NOT_LOADED);
     }, deps.menuTimeoutMs ?? DEFAULT_MENU_TIMEOUT_MS);
   });
   const load = loadDay(deps, now, requested).catch((error: unknown) => {
-    deps.log({ event: "page_menu_failed", errorName: error instanceof Error ? error.name : "unknown" });
+    deps.log({ event: "pageShellmenu_failed", errorName: error instanceof Error ? error.name : "unknown" });
     return NOT_LOADED;
   });
   try {
@@ -132,13 +133,16 @@ export function createPageHandler(deps: PageDeps): (request: Request) => Promise
         preferences: own ?? DEFAULT_PREFERENCES,
       };
       const search = day ? `?${new URLSearchParams({ day }).toString()}` : "";
+      // A shared dish link shows that dish, with its photo, in the chat it is pasted into.
+      const preview = initial.menu ? dishPreview(initial.menu.data.meals, url.searchParams.get("dish"), initial.menu.day, lang) : undefined;
+      const pageShell = preview ? renderPageHtml(deps.template, lang, page, preview) : shell;
       const app = renderApp(`/${lang}${page === "/" ? "" : page}${search}`, initial);
       const state = `<script id="${INITIAL_STATE_ID}" type="application/json">${serializeState(initial)}</script>`;
       // A function as the replacement, so "$" in a dish name is not read as a pattern.
-      const body = shell.replace(EMPTY_ROOT, () => `<div id="root">${app}</div>\n    ${state}`);
+      const body = pageShell.replace(EMPTY_ROOT, () => `<div id="root">${app}</div>\n    ${state}`);
       return html(body, 200, own ? NOT_STORED : sharedCacheControl(now.minutes, initial.menu !== null));
     } catch (error) {
-      deps.log({ event: "page_render_failed", errorName: error instanceof Error ? error.name : "unknown", message: error instanceof Error ? error.message : "" });
+      deps.log({ event: "pageShellrender_failed", errorName: error instanceof Error ? error.name : "unknown", message: error instanceof Error ? error.message : "" });
       return html(shell, 200, NOT_STORED);
     }
   };

@@ -205,3 +205,30 @@ describe("createMenuCache", () => {
     expect(load).toHaveBeenCalledTimes(4);
   });
 });
+
+describe("a shared dish link", () => {
+  const PHOTO = "https://idapps.ethz.ch/cookpit-pub-services/v1/images/71795?client-id=ethz-wcms";
+  const withPhoto = { ...dish("Ramen", "Archimedes"), image_url: PHOTO, description: "Nudeln | Ei" };
+
+  it("shows the dish, its mensa, the day and its photo in the chat it is pasted into", async () => {
+    const { body } = await setup({ loadMenu: vi.fn(async () => menuOf([withPhoto])) }).get("/en?day=2026-12-22&dish=Archimedes-Ramen");
+
+    expect(body).toContain('<meta property="og:title" content="Ramen at Archimedes (Zentrum)" />');
+    expect(body).toContain("Tuesday, 22 December. Nudeln, Ei. CHF Student 7.50");
+    expect(body).toContain(`<meta property="og:image" content="${PHOTO.replace("&", "&amp;")}" />`);
+  });
+
+  it("falls back to the site's card for a dish that is not on the menu", async () => {
+    const { body } = await setup().get("/en?day=2026-12-22&dish=Mensa-Gone");
+
+    expect(body).toContain("og-image.png");
+    expect(body).not.toContain("Gone at");
+  });
+
+  it("keeps the site's card when the dish has no photo of ETH's own", async () => {
+    const { body } = await setup().get("/de?day=2026-12-22&dish=Archimedes-Ramen");
+
+    expect(body).toContain('content="Ramen im Archimedes (Zentrum)"');
+    expect(body).toContain("og-image.png");
+  });
+});

@@ -49,9 +49,14 @@ describe("pickShareText", () => {
 });
 
 describe("sharing one dish", () => {
-  test("a single dish asks who is in, with the link to that dish at the end", () => {
+  test("a single dish suggests where and when to eat, with the link to that dish at the end", () => {
     const text = pickShareText({ picks: [meal("Salad", "Octavo", 7)], dateLabel: "Monday, 21 December", role: "student", url: "https://mensamatch.vercel.app/?day=2026-12-21&dish=Salad", t: MESSAGES.en, kind: "dish" });
-    expect(text).toBe("Mensa on Monday, 21 December? I\u2019m thinking:\nSalad, Octavo (Hönggerberg), CHF 7.00\n\nWho\u2019s in? https://mensamatch.vercel.app/?day=2026-12-21&dish=Salad");
+    expect(text).toBe("Let\u2019s eat at Octavo (Hönggerberg) on Monday, 21 December?\nI\u2019d get: Salad, CHF 7.00\n\nThis is the menu: https://mensamatch.vercel.app/?day=2026-12-21&dish=Salad");
+  });
+
+  test("reads naturally in German too", () => {
+    const text = pickShareText({ picks: [meal("Salat", "Octavo", 7)], dateLabel: "Montag, 21. Dezember", role: "student", url: "u", t: MESSAGES.de, kind: "dish" });
+    expect(text).toBe("Essen wir am Montag, 21. Dezember im Octavo (Hönggerberg)?\nIch nehme: Salat, CHF 7.00\n\nHier ist das Menü: u");
   });
 
   test("the link opens the day and the dish", () => {

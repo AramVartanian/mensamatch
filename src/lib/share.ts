@@ -22,10 +22,21 @@ export interface SharePayload {
   url: string;
 }
 
-function pickLine(meal: Meal, role: PriceRole, t: Messages): string {
+function priceLabel(meal: Meal, role: PriceRole, t: Messages): string {
   const price = formatPrice(priceFor(meal, role));
-  const place = `${mensaName(meal.location, t.dinner)} (${meal.campus})`;
-  return [dishTitle(meal.name), place, price && `CHF ${price}${isPer100g(meal) ? ` ${t.pricePer100g}` : ""}`].filter(Boolean).join(", ");
+  return price ? `CHF ${price}${isPer100g(meal) ? ` ${t.pricePer100g}` : ""}` : "";
+}
+
+const placeOf = (meal: Meal, t: Messages): string => `${mensaName(meal.location, t.dinner)} (${meal.campus})`;
+
+function pickLine(meal: Meal, role: PriceRole, t: Messages): string {
+  return [dishTitle(meal.name), placeOf(meal, t), priceLabel(meal, role, t)].filter(Boolean).join(", ");
+}
+
+/** One dish from the list: where and when to eat, then the dish. The link that follows shows its photo. */
+function dishText(meal: Meal, dateLabel: string, role: PriceRole, t: Messages): string {
+  const dish = [dishTitle(meal.name), priceLabel(meal, role, t)].filter(Boolean).join(", ");
+  return `${t.shareLetsEat(placeOf(meal, t), dateLabel)}\n${t.shareIdGet(dish)}`;
 }
 
 /**
@@ -40,14 +51,15 @@ function voteText(picks: readonly Meal[], dateLabel: string, role: PriceRole, t:
 }
 
 /** For the phone's share sheet: the link travels in its own field, so chat apps show a link preview of the site. */
-export function pickSharePayload({ picks, dateLabel, role, url, t }: ShareInput): SharePayload {
-  return { title: t.shareTitle, text: voteText(picks, dateLabel, role, t), url };
+export function pickSharePayload({ picks, dateLabel, role, url, t, kind }: ShareInput): SharePayload {
+  const text = kind === "dish" && picks.length === 1 ? dishText(picks[0], dateLabel, role, t) : voteText(picks, dateLabel, role, t);
+  return { title: t.shareTitle, text, url };
 }
 
 /** For the clipboard, and for shares with a picture: the same message with the link at the end. */
 export function pickShareText(input: ShareInput): string {
   const { text, url } = pickSharePayload(input);
-  const linkLine = input.kind === "dish" ? input.t.shareWhoIsIn(url) : input.t.shareAllMenus(url);
+  const linkLine = input.kind === "dish" ? input.t.shareTheMenu(url) : input.t.shareAllMenus(url);
   return `${text}\n\n${linkLine}`;
 }
 
