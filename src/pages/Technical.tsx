@@ -94,7 +94,7 @@ const Technical = () => {
       <PixelGround variant="page" />
       <div className="px-2 sm:px-3">
         <section aria-labelledby="tech-title" className="hero-ground px-5 pb-28 pt-16 text-center text-white sm:px-10 sm:pb-40 sm:pt-24">
-          <LineArt art="hg" className="absolute bottom-0 left-1/2 -z-[1] w-[max(44rem,110%)] -translate-x-1/2 text-white/[0.16] sm:w-[104%]" />
+          <LineArt art="hg" className="absolute bottom-0 left-1/2 -z-[1] w-[max(40rem,100%)] -translate-x-1/2 translate-y-[16%] text-white/[0.16] sm:w-[min(60rem,86%)]" />
           <h1 id="tech-title" className="mx-auto max-w-3xl text-balance text-[clamp(2rem,6vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.025em]">{t.techTitle}</h1>
           <p className="mx-auto mt-4 max-w-xl text-pretty text-white/80 sm:text-lg">{t.techLead}</p>
           <p className="mx-auto mt-6 max-w-xl text-pretty text-sm text-white/65">{t.techByline(MAKER_NAME)}</p>

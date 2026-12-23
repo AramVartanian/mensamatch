@@ -18,7 +18,7 @@ const RAISED = "shadow-[0_1px_3px_rgb(0_0_0/0.1),0_0_0_1px_rgb(0_0_0/0.04)]";
 /** The chosen option before the sliding background has been measured, as in the HTML the server sends. */
 const RAISED_ITSELF = "data-[state=on]:bg-background data-[state=on]:shadow-[0_1px_3px_rgb(0_0_0/0.1),0_0_0_1px_rgb(0_0_0/0.04)]";
 
-/** A row of options where exactly one is on. The dark background slides to the chosen one; arrow keys move between them. */
+/** A row of options where exactly one is on. The background slides to the chosen one; Tab reaches every option, so a keyboard can pick any of them directly. */
 export function Segmented<T extends string>({ label, value, options, onChange, className, size = "md" }: SegmentedProps<T>) {
   const { rootRef, style } = useSlidingIndicator<HTMLDivElement>('[data-state="on"]', value);
 
@@ -28,6 +28,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
     <ToggleGroup.Root
       ref={rootRef}
       type="single"
+      rovingFocus={false}
       aria-label={label}
       value={value}
       // Radix sends "" when the active option is pressed again; one option always stays on.

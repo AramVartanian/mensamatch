@@ -29,7 +29,7 @@ export function DayMenu({ day, today, onSelect }: DayMenuProps) {
       <h2 className="text-2xl font-medium tracking-[-0.015em]">
         <PopoverTrigger
           aria-label={`${longDate(day, t.locale)}, ${t.otherDay}`}
-          className="group -mx-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-left transition-colors hover:bg-card"
+          className="group -mx-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-left transition-colors hover:bg-hover"
         >
           {longDate(day, t.locale)}
           <ChevronDown

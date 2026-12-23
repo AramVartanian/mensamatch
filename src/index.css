@@ -22,6 +22,8 @@
     --primary-foreground: 1 0 0;
     /* A light grey surface behind the picker's choices. */
     --tint: 0.945 0.011 252;
+    /* Hover on rows and list items: a grey blue, clearly apart from the white of the cards. */
+    --hover: 0.925 0.02 252;
 
     --secondary: 0.95 0.006 252;
     --secondary-foreground: 0.18 0.012 258;

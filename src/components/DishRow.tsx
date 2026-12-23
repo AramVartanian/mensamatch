@@ -118,7 +118,7 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
         aria-expanded={isOpen}
         aria-controls={detailsId}
         className={cn(
-          "group grid w-full items-start gap-x-3 py-3.5 text-left transition-colors duration-150 hover:bg-card hover:shadow-[0_1px_3px_rgb(0_0_0/0.05)] sm:-mx-3 sm:w-[calc(100%+1.5rem)] sm:gap-x-4 sm:rounded-2xl sm:px-3",
+          "group grid w-full items-start gap-x-3 py-3.5 text-left transition-colors duration-150 hover:bg-hover sm:-mx-3 sm:w-[calc(100%+1.5rem)] sm:gap-x-4 sm:rounded-2xl sm:px-3",
           hasPhotoColumn ? "grid-cols-[auto_1fr_auto_auto]" : "grid-cols-[1fr_auto_auto]",
         )}
       >

@@ -20,6 +20,7 @@ export default {
         background: token("background"),
         foreground: token("foreground"),
         tint: token("tint"),
+        hover: token("hover"),
         primary: pair("primary"),
         secondary: pair("secondary"),
         destructive: pair("destructive"),
