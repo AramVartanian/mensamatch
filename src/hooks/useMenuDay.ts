@@ -6,7 +6,9 @@ import { useZurichNow } from "@/hooks/useZurichNow";
 import { MAX_SKIP_DAYS, addDays, isIsoDate, nextWeekday, startDay, type Meal, type MenuResponse, type ZurichNow } from "@/lib/menu";
 import { useInitialState } from "@/ssr/initialState";
 
-export const DAY_PARAM = "day";
+import { DAY_PARAM } from "@/lib/mensas";
+
+export { DAY_PARAM };
 const NO_MEALS: Meal[] = [];
 
 interface MenuDay {

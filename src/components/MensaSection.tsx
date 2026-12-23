@@ -1,8 +1,9 @@
 import { useId, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { DishRow, type ShareDay } from "./DishRow";
 import { TransitionLink } from "./TransitionLink";
-import { mensaByLocation, mensaPath } from "@/lib/mensas";
+import { DAY_PARAM, mensaByLocation, mensaPath } from "@/lib/mensas";
 import { mensaAnchor, mensaName, parseServingWindow, servingHours, servingLabel, type MensaGroup, type PriceRole } from "@/lib/menu";
 import { useI18n } from "@/hooks/useI18n";
 import { paymentName } from "@/lib/mensaWords";
@@ -54,6 +55,9 @@ export function MensaSection({ group, role, isToday, minutes, pickedCodes, showA
   const anchor = mensaAnchor(group.location);
   const name = mensaName(group.location, t.dinner);
   const page = mensaByLocation(group.location);
+  // A day chosen on the menu page carries over, so the mensa page opens on that day too.
+  const [searchParams] = useSearchParams();
+  const chosenDay = searchParams.get(DAY_PARAM);
   const serving = servingLabel(group.availability, isToday, minutes, t);
   const isServing = serving.state === "open" || serving.state === "closing";
   const hasPhotos = group.meals.some((meal) => Boolean(meal.image_url));
@@ -87,7 +91,7 @@ export function MensaSection({ group, role, isToday, minutes, pickedCodes, showA
         <div className={cn("transition-[visibility] duration-200", isOpen ? "visible" : "invisible")}>
           <MensaFacts group={group} />
           {page && (
-            <TransitionLink to={mensaPath(page.slug)} className="mb-4 inline-flex min-h-11 items-center text-sm underline decoration-foreground/30 underline-offset-2 transition-colors hover:decoration-foreground sm:min-h-0">
+            <TransitionLink to={mensaPath(page.slug, chosenDay)} className="mb-4 inline-flex min-h-11 items-center text-sm underline decoration-foreground/30 underline-offset-2 transition-colors hover:decoration-foreground sm:min-h-0">
               {t.mensaPageLink(page.name)}
             </TransitionLink>
           )}

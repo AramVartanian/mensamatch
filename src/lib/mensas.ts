@@ -1,3 +1,7 @@
+import { isIsoDate } from "./menu";
+
+/** The address parameter for a chosen day, on the menu page and on each mensa page. */
+export const DAY_PARAM = "day";
 // The ETH mensas that have a page of their own, at /en/mensa/<slug> and /de/mensa/<slug>.
 // Names are the ones the menu route uses (ETH_LOCATIONS in api/meals.ts); a test keeps the two in step.
 
@@ -23,7 +27,9 @@ export const MENSAS: readonly MensaEntry[] = [
   { slug: "octavo", name: "Octavo", campus: "Oerlikon" },
 ];
 
-export const mensaPath = (slug: string): string => `/mensa/${slug}`;
+/** A mensa's own page; with a day, it opens on that day instead of today, like the menu page it was reached from. */
+export const mensaPath = (slug: string, day?: string | null): string =>
+  isIsoDate(day) ? `/mensa/${slug}?${DAY_PARAM}=${day}` : `/mensa/${slug}`;
 
 export const mensaBySlug = (slug: string | undefined): MensaEntry | undefined => MENSAS.find((mensa) => mensa.slug === slug);
 
