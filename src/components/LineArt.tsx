@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  */
 const ART = {
   /** the ETH main building from the Polyterrasse: the dome, the Semper centre and the side wings coming forward */
-  hg: { src: "/art/hg-front.webp", ratio: "1272 / 499" },
+  hg: { src: "/art/hg-wide.webp", ratio: "1344 / 455" },
   /** the Zurich skyline along the Limmat, with the ETH dome on the hill */
   zurich: { src: "/art/zh-lines.webp", ratio: "1344 / 390" },
 } as const;
