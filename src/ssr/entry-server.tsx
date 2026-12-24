@@ -7,11 +7,11 @@ import App, { createQueryClient } from "@/App";
 import { isLang, type Lang } from "@/lib/i18n";
 import { splitLangPath } from "@/lib/langPath";
 import { mensaOfPath } from "@/lib/mensas";
-import { MAX_SKIP_DAYS, addDays, isIsoDate, nextWeekday, parseMenu, secondsUntilDayChanges, startDay, zurichNow, type MenuResponse, type ZurichNow } from "@/lib/menu";
+import { parseMenu, secondsUntilDayChanges, startDay, zurichNow, type MenuResponse, type ZurichNow } from "@/lib/menu";
+import { askedDay, dayAfterClosed } from "@/lib/menuDay";
 import { DEFAULT_PREFERENCES, preferencesFromCookie } from "@/lib/preferences";
 import { dishPreview } from "@/lib/dishPreview";
 import { renderPageHtml } from "@/lib/seoPages";
-import { isDateInRange } from "../../server/date-range";
 import { INITIAL_STATE_ID, serializeState, type InitialState } from "./initialState";
 
 export interface PageDeps {
@@ -45,18 +45,20 @@ async function loadDay(deps: PageDeps, now: ZurichNow, requested: string | null)
   const load = async (day: string): Promise<MenuResponse> => parseMenu(await deps.loadMenu(day));
   const loaded = (day: string, data: MenuResponse, skippedTo: string | null): LoadedDay => ({ menu: { day, data, loadedAt: deps.now() }, skippedTo });
 
-  if (isIsoDate(requested)) {
-    if (!isDateInRange(requested, now.date)) return NOT_LOADED;
-    const data = await load(requested);
-    return data.sources.eth ? loaded(requested, data, null) : NOT_LOADED;
+  const asked = askedDay(requested, now.date);
+  if (asked) {
+    const data = await load(asked);
+    return data.sources.eth ? loaded(asked, data, null) : NOT_LOADED;
   }
 
   const openingDay = startDay(now);
-  const lastDay = addDays(openingDay, MAX_SKIP_DAYS);
-  for (let day = openingDay; ; day = nextWeekday(day)) {
+  let day = openingDay;
+  for (;;) {
     const data = await load(day);
     if (!data.sources.eth) return NOT_LOADED;
-    if (data.meals.length > 0 || nextWeekday(day) > lastDay) return loaded(day, data, day === openingDay ? null : day);
+    const next = dayAfterClosed(data, day, openingDay);
+    if (!next) return loaded(day, data, day === openingDay ? null : day);
+    day = next;
   }
 }
 

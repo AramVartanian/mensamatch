@@ -1,6 +1,7 @@
 import { SavedMenuNote } from "@/components/SavedMenuNote";
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
+import { AppReminders } from "@/components/AppReminders";
 import { AskBar } from "@/components/AskBar";
 import { DayMenu } from "@/components/DayMenu";
 import { FilterControls } from "@/components/FilterControls";
@@ -19,10 +20,7 @@ import { DAY_PARAM, useMenuDay } from "@/hooks/useMenuDay";
 import { usePicker, usePickerEnabled, type Picker } from "@/hooks/usePicker";
 import { usePreferences } from "@/hooks/usePreferences";
 import { NO_FILTERS, dishTitle, allergensOf, campusesOf, closedOn, countActiveFilters, filterGroups, groupByMensa, longDate, matchesFilters, weekdayLong, type Filters } from "@/lib/menu";
-import { IS_APP, siteOrigin } from "@/lib/site";
-
-// The reminder only exists in the app, so the site never downloads the notification code.
-const LunchReminder = lazy(() => import("@/components/LunchReminder").then((module) => ({ default: module.LunchReminder })));
+import { siteOrigin } from "@/lib/site";
 
 const DISH_PARAM = "dish";
 
@@ -59,8 +57,12 @@ const Index = () => {
   }, [pickerState, meals]);
   const pickedCodes = useMemo(() => new Set(picked.map((pick) => pick.meal.encoded_meal_code)), [picked]);
 
-  const clearFilters = () => updatePreferences({ filters: NO_FILTERS });
-  const changeFilters = (change: Partial<Filters>) => updatePreferences({ filters: { ...storedFilters, ...change } });
+  const clearFilters = () => changeFilters(NO_FILTERS);
+  const changeFilters = (change: Partial<Filters>) => {
+    // A dish that was filtered out and comes back should not open and scroll by itself.
+    setFocus(null);
+    updatePreferences({ filters: { ...storedFilters, ...change } });
+  };
 
   // Picks that are not on the menu the page shows (the menu changed in between) count as no match, never as silence.
   const hasLostPicks = pickerState.status === "done" && pickerState.outcome.kind === "picks" && picked.length === 0;
@@ -72,8 +74,10 @@ const Index = () => {
   const showAsk = hasPicker && !isPickerOff && hasMenuOrLoading;
 
   // A dish someone asked to see from a pick card or a plate: its row opens and scrolls into view.
-  const [focus, setFocus] = useState<{ code: string; n: number } | null>(null);
-  const showDish = useCallback((code: string) => setFocus((last) => ({ code, n: (last?.n ?? 0) + 1 })), []);
+  const [focus, setFocus] = useState<{ code: string; n: number; day: string } | null>(null);
+  const showDish = useCallback((code: string) => setFocus((last) => ({ code, n: (last?.n ?? 0) + 1, day })), [day]);
+  // Dishes keep their code from day to day, so the request ends with the day it was made on.
+  const shownFocus = focus?.day === day ? focus : null;
   const plates: Plate[] = useMemo(
     () =>
       visible
@@ -233,7 +237,7 @@ const Index = () => {
 
             <div className="space-y-10">
               {visible.map((group) => (
-                <MensaSection key={group.location} group={group} role={role} isToday={isToday} minutes={now.minutes} pickedCodes={pickedCodes} showAllergens={showAllergens} focus={focus} day={shareDay} />
+                <MensaSection key={group.location} group={group} role={role} isToday={isToday} minutes={now.minutes} pickedCodes={pickedCodes} showAllergens={showAllergens} focus={shownFocus} day={shareDay} />
               ))}
             </div>
 
@@ -243,11 +247,7 @@ const Index = () => {
               </p>
             )}
 
-            {IS_APP && (
-              <Suspense fallback={null}>
-                <LunchReminder menuVersion={menu.dataUpdatedAt} />
-              </Suspense>
-            )}
+            <AppReminders menuVersion={menu.dataUpdatedAt} />
           </div>
         </div>
       </main>

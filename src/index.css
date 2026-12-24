@@ -57,7 +57,7 @@
   html {
     scroll-behavior: smooth;
     /* Anchors land below the sticky controls. */
-    scroll-padding-top: 9rem;
+    scroll-padding-top: calc(9rem + env(safe-area-inset-top));
     scrollbar-color: oklch(var(--foreground) / 0.28) transparent;
     scrollbar-width: thin;
     -webkit-text-size-adjust: 100%;

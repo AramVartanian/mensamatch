@@ -1,5 +1,5 @@
 import { LoaderCircle, Sparkles } from "lucide-react";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { LineArt } from "./LineArt";
 import { PlateStrip, type Plate } from "./PlateStrip";
 import { useI18n } from "@/hooks/useI18n";
@@ -47,6 +47,14 @@ export function AskBar({ picker, hasFilters, plates, platesLabel, isLoadingPlate
   /** Set when "Pick for me" is pressed with nothing typed; cleared as soon as the visitor types. */
   const [isWishMissing, setIsWishMissing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const hasCard = pickCard !== null;
+  const hadCard = useRef(hasCard);
+  useEffect(() => {
+    // Closing the card removes the button that was pressed; the keyboard and screen reader carry on from the title.
+    if (hadCard.current && !hasCard && document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
+    hadCard.current = hasCard;
+  }, [hasCard]);
   const { state } = picker;
   const isAsking = state.status === "asking";
   const message = isWishMissing ? t.emptyWish : state.status === "done" ? messageFor(state.outcome, t, hasFilters) : null;
@@ -76,7 +84,7 @@ export function AskBar({ picker, hasFilters, plates, platesLabel, isLoadingPlate
       {/* The main building, drawn in ink, faint behind everything, standing on the panel's lower edge. */}
       <LineArt art="hg" className="absolute bottom-0 left-1/2 -z-[1] w-[max(36rem,100%)] -translate-x-1/2 translate-y-[24%] text-white/[0.16] sm:w-full" />
         {/* One fixed question, so the heading never reflows when the day changes. */}
-        <h1 id="ask-title" className="mx-auto max-w-3xl text-balance text-[clamp(2.375rem,8vw,4.75rem)] font-medium leading-[1.05] tracking-[-0.025em]">
+        <h1 id="ask-title" ref={titleRef} tabIndex={-1} className="outline-none mx-auto max-w-3xl text-balance text-[clamp(2.375rem,8vw,4.75rem)] font-medium leading-[1.05] tracking-[-0.025em]">
           {t.askTitle}
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-pretty text-base text-white/80 sm:text-lg">{t.askLead}</p>

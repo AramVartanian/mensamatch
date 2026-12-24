@@ -1,5 +1,5 @@
 import { splitLangPath } from "@/lib/langPath";
-import { IdCard } from "lucide-react";
+import { IdCard, UserRound } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { GitHubMark } from "./BrandIcons";
@@ -9,7 +9,7 @@ import { TransitionLink, TransitionNavLink } from "./TransitionLink";
 import { useHasScrolled } from "@/hooks/useHasScrolled";
 import { useI18n } from "@/hooks/useI18n";
 import { LANGS, type Lang } from "@/lib/i18n";
-import { CODE_URL, LEGI_URL, SITE_NAME } from "@/lib/site";
+import { CODE_URL, IS_APP, LEGI_URL, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const MENUS_ID = "menus";
@@ -48,8 +48,9 @@ function MenusLink() {
 
 /**
  * Stays at the top while the page scrolls: the page's own ground, slightly see-through, with a hairline once scrolled.
- * Three columns across the whole window: the name on the left, Menus, How it works, Legi and GitHub in the middle,
- * the language in the right corner. Phones keep the name, the Legi and the language; the rest is in the footer.
+ * Three columns across the whole window: the name on the left, Menus, How it works, Your page, Legi and GitHub in
+ * the middle, the language in the right corner. Phones keep the name, the Legi, Your page and the language; the rest is in the footer.
+ * In the app, Menus and Your page are in the tab bar (AppTabs) and the language is a setting on Your page.
  */
 export function TopBar() {
   const { lang, setLang, t } = useI18n();
@@ -58,7 +59,7 @@ export function TopBar() {
   const legi = (
     <OutLink href={LEGI_URL}>
       <IdCard className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-      <span className="sm:hidden">{t.legi}</span>
+      <span className="sr-only min-[440px]:not-sr-only sm:hidden">{t.legi}</span>
       <span className="hidden sm:inline">{t.showLegi}</span>
       <span className="sr-only">, {t.legiNote}</span>
     </OutLink>
@@ -67,7 +68,7 @@ export function TopBar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 bg-background/80 backdrop-blur-md transition-shadow [transition-duration:var(--dur-medium)] ease-out",
+        "sticky top-0 z-40 bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-shadow [transition-duration:var(--dur-medium)] ease-out",
         isScrolled && "shadow-[0_1px_0_rgb(0_0_0/0.06)]",
       )}
     >
@@ -78,10 +79,15 @@ export function TopBar() {
         </TransitionLink>
 
         <nav aria-label={SITE_NAME} className="hidden items-center gap-1 md:flex">
-          <MenusLink />
+          {!IS_APP && <MenusLink />}
           <TransitionNavLink to="/how-it-works" className={({ isActive }) => cn(LINK, isActive && "text-foreground")}>
             {t.techNav}
           </TransitionNavLink>
+          {!IS_APP && (
+            <TransitionNavLink to="/you" className={({ isActive }) => cn(LINK, isActive && "text-foreground")}>
+              {t.yourPage}
+            </TransitionNavLink>
+          )}
           {legi}
           <OutLink href={CODE_URL} label={`${t.codeOnGitHub}, ${t.opensNewTab}`} className="text-foreground">
             <GitHubMark className="h-5 w-5" />
@@ -91,7 +97,14 @@ export function TopBar() {
 
         <div className="-mr-1 flex items-center gap-1 justify-self-end">
           <span className="md:hidden">{legi}</span>
-          <Segmented<Lang> label={t.language} value={lang} options={LANG_OPTIONS} onChange={setLang} size="sm" />
+          {!IS_APP && (
+            <>
+              <TransitionNavLink to="/you" aria-label={t.yourPage} className="grid h-11 w-11 place-items-center rounded-full text-foreground/75 transition-colors hover:text-foreground aria-[current=page]:text-foreground md:hidden">
+                <UserRound className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              </TransitionNavLink>
+              <Segmented<Lang> label={t.language} value={lang} options={LANG_OPTIONS} onChange={setLang} size="sm" />
+            </>
+          )}
         </div>
       </div>
     </header>

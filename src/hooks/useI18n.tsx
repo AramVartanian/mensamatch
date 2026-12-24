@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MESSAGES, type Lang, type Messages } from "@/lib/i18n";
-import { DEFAULT_LANG, langPath, splitLangPath } from "@/lib/langPath";
+import { DEFAULT_LANG, langPath, rememberLang, splitLangPath } from "@/lib/langPath";
 import { pageTitle } from "@/lib/pageTitle";
 
 interface I18n {
@@ -24,7 +24,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const { lang: fromPath, rest } = splitLangPath(pathname);
   const lang = fromPath ?? DEFAULT_LANG;
 
-  const setLang = useCallback((next: Lang) => navigate(`${langPath(next, rest)}${search}${hash}`), [navigate, rest, search, hash]);
+  const setLang = useCallback(
+    (next: Lang) => {
+      rememberLang(next);
+      navigate(`${langPath(next, rest)}${search}${hash}`);
+    },
+    [navigate, rest, search, hash],
+  );
   const to = useCallback((path: string) => langPath(lang, path), [lang]);
 
   useEffect(() => {

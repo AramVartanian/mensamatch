@@ -1,10 +1,10 @@
 import { useEffect, useId, useState } from "react";
 import { Bell } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { useFavourites } from "@/hooks/useFavourites";
 import { useI18n } from "@/hooks/useI18n";
-import { askForNotifications, readReminderSetting, refreshReminders, writeReminderSetting } from "@/lib/appReminders";
+import { askForNotifications, readReminderSetting, syncReminders, writeReminderSetting } from "@/lib/appReminders";
 import { REMINDER_TIMES, type ReminderSetting } from "@/lib/lunchReminder";
-import { zurichNow } from "@/lib/menu";
 import { cn } from "@/lib/utils";
 
 interface LunchReminderProps {
@@ -17,15 +17,15 @@ const clock = (minutes: number): string => `${Math.floor(minutes / 60)}:${String
 /** Only in the app: a switch for a weekday lunch notification, and the time it comes at. */
 export function LunchReminder({ menuVersion }: LunchReminderProps) {
   const { t } = useI18n();
+  const favourites = useFavourites();
   const [setting, setSetting] = useState<ReminderSetting>(() => readReminderSetting());
   const [isRefused, setIsRefused] = useState(false);
   const labelId = useId();
 
   useEffect(() => {
-    const now = zurichNow();
     // Planning can only fail on the phone's side; the switch then still shows what was chosen.
-    refreshReminders(now.date, now.minutes, t).catch(() => setIsRefused(true));
-  }, [menuVersion, setting, t]);
+    syncReminders(t).catch(() => setIsRefused(true));
+  }, [menuVersion, favourites, setting, t]);
 
   const change = async (next: ReminderSetting) => {
     if (next.isOn && !(await askForNotifications())) {

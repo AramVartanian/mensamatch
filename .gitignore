@@ -32,3 +32,6 @@ build-server
 # Test coverage reports
 coverage
 dist-app
+
+# generated graphify output (rebuild with `graphify update .`)
+/graphify-out

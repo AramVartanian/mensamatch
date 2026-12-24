@@ -1,17 +1,12 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { parseMenu, type MenuResponse } from "@/lib/menu";
-import { readSavedMenu, saveMenu } from "@/lib/savedMenus";
-import { IS_APP, serverUrl } from "@/lib/site";
+import { fetchMenu } from "@/lib/fetchMenu";
+import type { MenuResponse } from "@/lib/menu";
+import { readSavedMenu } from "@/lib/savedMenus";
+import { IS_APP } from "@/lib/site";
+
+export const menuKey = (date: string) => ["menu", date] as const;
 
 const FIVE_MINUTES = 5 * 60 * 1000;
-
-async function fetchMenu(date: string, signal: AbortSignal): Promise<MenuResponse> {
-  const response = await fetch(serverUrl(`/api/meals?date=${encodeURIComponent(date)}`), { signal });
-  if (!response.ok) throw new Error(`The menu API answered with status ${response.status}`);
-  const menu = parseMenu(await response.json());
-  if (IS_APP) saveMenu(date, menu, Date.now());
-  return menu;
-}
 
 /**
  * The menu of one day. Kept for five minutes, so flipping between days does not load twice.
@@ -21,9 +16,12 @@ async function fetchMenu(date: string, signal: AbortSignal): Promise<MenuRespons
  */
 export const useMenu = (date: string): UseQueryResult<MenuResponse> =>
   useQuery({
-    queryKey: ["menu", date],
+    queryKey: menuKey(date),
     queryFn: ({ signal }) => fetchMenu(date, signal),
     staleTime: (query) => (query.state.data?.sources.eth ? FIVE_MINUTES : 0),
+    // Without a connection the load should fail at once, so the page can say so. By default it would wait silently.
+    networkMode: "always",
+    refetchOnReconnect: true,
     initialData: IS_APP ? () => readSavedMenu(date)?.data : undefined,
     initialDataUpdatedAt: IS_APP ? () => readSavedMenu(date)?.savedAt : undefined,
   });

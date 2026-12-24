@@ -137,6 +137,8 @@ const UZH_LOCATIONS: { id: string; name: string; slug: string; categoryPath: str
 
 /** Longest wait for a mensa's own system before the day counts as not loaded. */
 const UPSTREAM_TIMEOUT_MS = 8_000;
+/** The list of mensas only adds the ones the app does not know, so a menu never waits long for it. */
+const FACILITIES_TIMEOUT_MS = 2_000;
 
 /**
  * Fetch ETH weekly rotas via the cookpit-pub-services API (from mensa-zh).
@@ -153,7 +155,12 @@ async function fetchETHWeek(monday: string): Promise<any[] | null> {
       return null;
     }
     const data = await response.json();
-    const rotas = data['weekly-rota-array'] || [];
+    // ETH sends an empty list when nothing is served, so no list at all means something went wrong.
+    const rotas = data?.['weekly-rota-array'];
+    if (!Array.isArray(rotas)) {
+      console.error('[ETH] The answer has no list of menus');
+      return null;
+    }
     console.log(`[ETH] Received ${rotas.length} weekly rotas for week of ${monday}`);
     return rotas;
   } catch (error) {
@@ -169,162 +176,151 @@ let facilitiesCache: { facilities: EthFacility[]; loadedAt: number } | null = nu
 
 /**
  * ETH's own list of mensas, for the ones not in ETH_LOCATIONS.
- * A failed load gives an empty list: the known mensas still show, and the next request tries again.
+ * A failed load gives the last list, or none: the known mensas still show, and the next request tries again.
  */
 async function fetchETHFacilities(): Promise<EthFacility[]> {
   if (facilitiesCache && Date.now() - facilitiesCache.loadedAt < FACILITIES_TTL_MS) return facilitiesCache.facilities;
   const url = 'https://idapps.ethz.ch/cookpit-pub-services/v1/facilities?client-id=ethz-wcms&lang=de&rs-first=0&rs-size=100';
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(FACILITIES_TIMEOUT_MS) });
     if (!response.ok) {
       console.error(`[ETH] Facilities HTTP ${response.status}`);
-      return [];
+      return facilitiesCache?.facilities ?? [];
     }
     const facilities = parseFacilities(await response.json());
     if (facilities.length > 0) facilitiesCache = { facilities, loadedAt: Date.now() };
     return facilities;
   } catch (error) {
     console.error(`[ETH] Facilities fetch error:`, error instanceof Error ? error.message : String(error));
+    return facilitiesCache?.facilities ?? [];
+  }
+}
+
+/** ETH's JSON as it arrives. It has no published shape, so every read below may fail; orNothing catches that. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type EthJson = any;
+
+interface LineContext {
+  facilityId: number;
+  timeSlug: TimeSlug;
+  mealTime: EthJson;
+  facilities: readonly EthFacility[];
+}
+
+/** One counter's dish. Null when there is none, or only a "closed" notice. */
+function parseETHLine(line: EthJson, { facilityId, timeSlug, mealTime, facilities }: LineContext): MealData | null {
+  const meal = line.meal;
+  if (!meal) return null;
+
+  // Find the location that matches this facility and timeSlug: a known one first,
+  // otherwise any other ETH mensa in Zurich from ETH's own list
+  const location =
+    ETH_LOCATIONS.find(loc => loc.facilityId === facilityId && loc.timeSlug === timeSlug) ??
+    locationFor(facilities, facilityId, timeSlug);
+  if (!location) return null;
+  const facility = facilities.find((entry) => entry.facilityId === facilityId);
+
+  // Extract prices from meal-price-array
+  const priceArray = meal['meal-price-array'] || [];
+  let studentPrice = null;
+  let staffPrice = null;
+  let externPrice = null;
+
+  for (const priceInfo of priceArray) {
+    // Groups: "Stud.", "Int." (staff), "Ext.", "Int. & Stud.", "Alle"
+    const group = (priceInfo['customer-group-desc-short'] || '').toLowerCase();
+    const everyone = group.startsWith('alle');
+    if (everyone || group.includes('stud')) studentPrice = priceInfo.price;
+    if (everyone || group.includes('int') || group.includes('pers')) staffPrice = priceInfo.price;
+    if (everyone || group.includes('ext')) externPrice = priceInfo.price;
+  }
+
+  // Extract dietary info (labels are German with lang=de: "Vegetarisch", "Vegan")
+  const dietaryInfo: string[] = [];
+  const mealClassArray = meal['meal-class-array'] || [];
+  for (const mealClass of mealClassArray) {
+    const desc = (mealClass.desc || '').toLowerCase();
+    if (desc.includes('vegan')) dietaryInfo.push('vegan', 'vegetarian');
+    else if (desc.includes('vegetari')) dietaryInfo.push('vegetarian');
+  }
+
+  // Extract allergens
+  const allergenArray = meal['allergen-array'] || [];
+  const allergens = allergenArray.map((a: EthJson) => a.desc || a['desc-short']).filter(Boolean);
+
+  // Parse meal data properly
+  // line.name is the category/station (e.g., "Local", "Garden", "Home")
+  // meal.name is the actual dish name
+  // meal.description is additional details/ingredients
+  const category = line.name || null;
+  const dishName = meal.name || '';
+  const ingredients = meal.description || '';
+  
+  // Skip if no dish name
+  if (!dishName.trim()) return null;
+
+  // Check if this is a "closed" notice
+  if (isClosedNotice(dishName + ' ' + ingredients, category || '')) {
+    return null;
+  }
+
+  // Add image URL if available
+  let imageUrl = meal['image-url'] || null;
+  if (imageUrl) {
+    imageUrl = `${imageUrl}?client-id=ethz-wcms`;
+  }
+
+  return {
+    name: dishName.trim(),
+    location: location.name,
+    address: location.address,
+    hours: servingHours(mealTime),
+    category: category,
+    price_student: studentPrice,
+    price_staff: staffPrice,
+    price_extern: externPrice,
+    price_unit: meal['price-unit-code'] === ETH_PRICE_PER_100G ? '100g' : undefined,
+    dietary_info: dietaryInfo,
+    allergens: allergens,
+    description: ingredients.replace(/\s+/g, ' ').trim() || null,
+    image_url: imageUrl,
+    nutrition: parseEthNutrition(meal),
+    place: facility ? placeOf(facility) : undefined,
+  };
+}
+
+/** Runs one part of the parsing. A part ETH sent broken is logged and left out, and the rest still counts. */
+function orNothing<T>(what: string, parse: () => T[]): T[] {
+  try {
+    return parse();
+  } catch (error) {
+    console.error(`[ETH] Skipped a broken ${what}:`, error instanceof Error ? error.message : String(error));
     return [];
   }
 }
 
-/**
- * Extract the ETH meals served on the given date (YYYY-MM-DD) from the weekly rotas
- */
-function parseETHMeals(rotas: any[] | null, date: string, facilities: readonly EthFacility[]): MealData[] {
-  const allMeals: MealData[] = [];
-  if (!rotas) return allMeals;
+/** The dishes of one mensa's week that are served on the given date. */
+function parseETHRota(rota: EthJson, date: string, facilities: readonly EthFacility[]): MealData[] {
+  // Only use rotas that are valid on the date
+  if (rota['valid-from'] && date < rota['valid-from'].substring(0, 10)) return [];
+  if (rota['valid-to'] && date > rota['valid-to'].substring(0, 10)) return [];
 
   // API uses 1=Monday ... 7=Sunday
-  const targetDayCode = isoWeekday(date);
-  let validRotaCount = 0;
+  const days: EthJson[] = (rota['day-of-week-array'] || []).filter((day: EthJson) => day['day-of-week-code'] === isoWeekday(date));
+  const mealTimes: EthJson[] = days.flatMap((day) => day['opening-hour-array'] || []).flatMap((hours) => hours['meal-time-array'] || []);
+  return mealTimes.flatMap((mealTime) => {
+    const timeSlug = parseMealTime(mealTime.name || '');
+    if (!timeSlug) return [];
+    const context: LineContext = { facilityId: rota['facility-id'], timeSlug, mealTime, facilities };
+    return (mealTime['line-array'] || []).flatMap((line: EthJson) => orNothing('line', () => [parseETHLine(line, context)].filter((meal) => meal !== null)));
+  });
+}
 
-  try {
-    for (const weeklyRota of rotas) {
-      const facilityId = weeklyRota['facility-id'];
-      const validFrom = weeklyRota['valid-from'];
-      const validTo = weeklyRota['valid-to'];
-
-      // Only use rotas that are valid on the date we are scraping for
-      if (validFrom && date < validFrom.substring(0, 10)) continue;
-      if (validTo && date > validTo.substring(0, 10)) continue;
-
-      validRotaCount++;
-
-      const dayOfWeekArray = weeklyRota['day-of-week-array'] || [];
-
-      for (const dayOfWeek of dayOfWeekArray) {
-        // Filter: only process meals for the requested day
-        const dayCode = dayOfWeek['day-of-week-code'];
-        if (dayCode !== targetDayCode) {
-          continue; // Skip this day - not the day we're scraping for
-        }
-
-        const openingHourArray = dayOfWeek['opening-hour-array'] || [];
-
-        for (const openingHour of openingHourArray) {
-          const mealTimeArray = openingHour['meal-time-array'] || [];
-
-          for (const mealTime of mealTimeArray) {
-            const mealTimeName = mealTime.name || '';
-            const timeSlug = parseMealTime(mealTimeName);
-            if (!timeSlug) continue;
-
-            const lineArray = mealTime['line-array'] || [];
-
-            for (const line of lineArray) {
-              const meal = line.meal;
-              if (!meal) continue;
-
-              // Find the location that matches this facility and timeSlug: a known one first,
-              // otherwise any other ETH mensa in Zurich from ETH's own list
-              const location =
-                ETH_LOCATIONS.find(loc => loc.facilityId === facilityId && loc.timeSlug === timeSlug) ??
-                locationFor(facilities, facilityId, timeSlug);
-              if (!location) continue;
-              const facility = facilities.find((entry) => entry.facilityId === facilityId);
-
-              // Extract prices from meal-price-array
-              const priceArray = meal['meal-price-array'] || [];
-              let studentPrice = null;
-              let staffPrice = null;
-              let externPrice = null;
-
-              for (const priceInfo of priceArray) {
-                // Groups: "Stud.", "Int." (staff), "Ext.", "Int. & Stud.", "Alle"
-                const group = (priceInfo['customer-group-desc-short'] || '').toLowerCase();
-                const everyone = group.startsWith('alle');
-                if (everyone || group.includes('stud')) studentPrice = priceInfo.price;
-                if (everyone || group.includes('int') || group.includes('pers')) staffPrice = priceInfo.price;
-                if (everyone || group.includes('ext')) externPrice = priceInfo.price;
-              }
-
-              // Extract dietary info (labels are German with lang=de: "Vegetarisch", "Vegan")
-              const dietaryInfo: string[] = [];
-              const mealClassArray = meal['meal-class-array'] || [];
-              for (const mealClass of mealClassArray) {
-                const desc = (mealClass.desc || '').toLowerCase();
-                if (desc.includes('vegan')) dietaryInfo.push('vegan', 'vegetarian');
-                else if (desc.includes('vegetari')) dietaryInfo.push('vegetarian');
-              }
-
-              // Extract allergens
-              const allergenArray = meal['allergen-array'] || [];
-              const allergens = allergenArray.map((a: any) => a.desc || a['desc-short']).filter(Boolean);
-
-              // Parse meal data properly
-              // line.name is the category/station (e.g., "Local", "Garden", "Home")
-              // meal.name is the actual dish name
-              // meal.description is additional details/ingredients
-              const category = line.name || null;
-              const dishName = meal.name || '';
-              const ingredients = meal.description || '';
-              
-              // Skip if no dish name
-              if (!dishName.trim()) continue;
-
-              // Check if this is a "closed" notice
-              if (isClosedNotice(dishName + ' ' + ingredients, category || '')) {
-                continue;
-              }
-
-              // Add image URL if available
-              let imageUrl = meal['image-url'] || null;
-              if (imageUrl) {
-                imageUrl = `${imageUrl}?client-id=ethz-wcms`;
-              }
-
-              allMeals.push({
-                name: dishName.trim(),
-                location: location.name,
-                address: location.address,
-                hours: servingHours(mealTime),
-                category: category,
-                price_student: studentPrice,
-                price_staff: staffPrice,
-                price_extern: externPrice,
-                price_unit: meal['price-unit-code'] === ETH_PRICE_PER_100G ? '100g' : undefined,
-                dietary_info: dietaryInfo,
-                allergens: allergens,
-                description: ingredients.replace(/\s+/g, ' ').trim() || null,
-                image_url: imageUrl,
-                nutrition: parseEthNutrition(meal),
-                place: facility ? placeOf(facility) : undefined,
-              });
-            }
-          }
-        }
-      }
-    }
-
-  } catch (error) {
-    const errorMsg = error instanceof Error ? error.message : String(error);
-    console.error(`[ETH] Parse error:`, errorMsg);
-  }
-
-  console.log(`[ETH] ${date}: ${validRotaCount} valid rotas, ${allMeals.length} meals`);
-  return allMeals;
+/** The ETH dishes served on the given date (YYYY-MM-DD), from the weekly rotas. */
+function parseETHMeals(rotas: EthJson[] | null, date: string, facilities: readonly EthFacility[]): MealData[] {
+  const meals = (rotas ?? []).flatMap((rota) => orNothing('week', () => parseETHRota(rota, date, facilities)));
+  console.log(`[ETH] ${date}: ${meals.length} meals`);
+  return meals;
 }
 
 /**
@@ -600,6 +596,8 @@ function toUiMeal(meal: MealData, date: string) {
 
 /** ETH answers with a whole week, so looking for the next open day over the holidays asks once per week, not per day. */
 const ethWeek = rememberGood(fetchETHWeek, (rotas) => rotas !== null);
+/** The ZFV API only knows the current week, so there is one answer to remember. */
+const uzhWeek = rememberGood(() => fetchUZHWeek(), (outlets) => outlets !== null);
 
 export interface Menu {
   date: string;
@@ -607,7 +605,7 @@ export interface Menu {
   sources: { eth: boolean; uzh: boolean };
   /** ETH mensas the app knows that serve nothing on this day. Empty when ETH did not answer. */
   closed: ClosedMensa[];
-  /** true when a source that should have answered did not */
+  /** true when a source that should have answered did not, ETH's list of mensas included: without it some mensas are missing */
   failed: boolean;
 }
 
@@ -618,7 +616,7 @@ export async function loadMenu(date: string): Promise<Menu> {
     ethWeek(mondayOf(date)),
     fetchETHFacilities(),
     // The ZFV API only returns the current week
-    inCurrentWeek ? fetchUZHWeek() : Promise.resolve(null),
+    inCurrentWeek ? uzhWeek(mondayOf(date)) : Promise.resolve(null),
   ]);
 
   const ethMeals = parseETHMeals(ethRotas, date, ethFacilities);
@@ -637,8 +635,14 @@ export async function loadMenu(date: string): Promise<Menu> {
     meals: [...unique.values()],
     sources: { eth: ethRotas !== null, uzh: uzhOutlets !== null },
     closed,
-    failed: ethRotas === null || (inCurrentWeek && uzhOutlets === null),
+    failed: ethRotas === null || ethFacilities.length === 0 || (inCurrentWeek && uzhOutlets === null),
   };
+}
+
+/** How long the CDN may share an answer. Without ETH's menus only a moment, so "Try again" really tries again. */
+function cacheControl(hasEth: boolean, failed: boolean): string {
+  if (!hasEth) return 'public, s-maxage=15';
+  return failed ? 'public, s-maxage=300, stale-while-revalidate=600' : 'public, s-maxage=3600, stale-while-revalidate=600';
 }
 
 export async function GET(request: Request): Promise<Response> {
@@ -646,16 +650,17 @@ export async function GET(request: Request): Promise<Response> {
   const requested = url.searchParams.get('date');
   const today = zurichTodayStr();
   // Only days that can have a menu, so nobody can make the server fetch from ETH for any date they like.
-  const date = requested && isDateInRange(requested, today) ? requested : today;
+  // Answering with today instead would show today's dishes under the date that was asked for.
+  if (requested && !isDateInRange(requested, today)) {
+    return new Response(JSON.stringify({ error: 'There is no menu for this date' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  }
+  const date = requested || today;
   const { meals, sources, closed, failed } = await loadMenu(date);
 
   return new Response(JSON.stringify({ date, meals, totalCount: meals.length, sources, closed }), {
     headers: {
       'Content-Type': 'application/json',
-      // Cache on the CDN for an hour; shorter if a source failed so it retries soon
-      'Cache-Control': failed
-        ? 'public, s-maxage=300, stale-while-revalidate=600'
-        : 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': cacheControl(sources.eth, failed),
     },
   });
 }

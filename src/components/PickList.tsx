@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ThumbsDown, ThumbsUp, UtensilsCrossed, X } from "lucide-react";
 import { useI18n } from "@/hooks/useI18n";
 import { usePhoto } from "@/hooks/usePhoto";
@@ -86,6 +86,11 @@ export function PickCard({ query, picks, role, isToday, minutes, dateLabel, date
   const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [votes, setVotes] = useState<Readonly<Record<string, Vote>>>({});
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // The card takes the place of the ask field, so the focus that was there moves to the dish, which is read out.
+    if (index > 0 || document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
+  }, [index]);
   const current = picks[Math.min(index, picks.length - 1)];
   if (!current) return null;
 
@@ -121,7 +126,7 @@ export function PickCard({ query, picks, role, isToday, minutes, dateLabel, date
           <PickPhoto url={meal.image_url} />
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 id="pick-title" className="text-lg font-medium leading-snug sm:text-xl">{dishTitle(meal.name)}</h2>
+              <h2 id="pick-title" ref={titleRef} tabIndex={-1} className="outline-none text-lg font-medium leading-snug sm:text-xl">{dishTitle(meal.name)}</h2>
               <p className="nums shrink-0 text-right text-lg font-medium">
                 {formatPrice(priceFor(meal, role))}
                 {isPer100g(meal) && <span className="block text-xs font-normal text-muted-foreground">{t.pricePer100g}</span>}

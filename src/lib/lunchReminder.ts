@@ -49,6 +49,7 @@ function bodyFor(favourites: readonly Meal[], t: Messages): string {
 /**
  * The reminders for the coming week, from today on: weekdays only, and today only while the time is still ahead.
  * `favouritesByDay` holds the favourites on the menus already known; days without one get the plain message.
+ * On `closedDays` no mensa serves anything, so nothing is planned.
  */
 export function planReminders(
   setting: ReminderSetting,
@@ -56,9 +57,10 @@ export function planReminders(
   nowMinutes: number,
   favouritesByDay: Readonly<Record<string, readonly Meal[]>>,
   t: Messages,
+  closedDays: ReadonlySet<string> = new Set(),
 ): PlannedReminder[] {
   if (!setting.isOn) return [];
   return Array.from({ length: DAYS_AHEAD }, (_, index) => addDays(today, index))
-    .filter((date) => !isWeekend(date) && (date !== today || nowMinutes < setting.minutes))
+    .filter((date) => !isWeekend(date) && !closedDays.has(date) && (date !== today || nowMinutes < setting.minutes))
     .map((date) => ({ id: idFor(date), date, minutes: setting.minutes, title: t.reminderTitle, body: bodyFor(favouritesByDay[date] ?? [], t) }));
 }

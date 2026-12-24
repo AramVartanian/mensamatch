@@ -20,6 +20,9 @@ const ALLERGENS_EN: Readonly<Record<string, string>> = {
   "Weichtiere": "Molluscs",
 };
 
+/** Every allergen by ETH's own name, which is how a visitor's choice is stored. */
+export const ALLERGENS: readonly string[] = Object.keys(ALLERGENS_EN);
+
 const PAYMENTS_EN: Readonly<Record<string, string>> = {
   "TWINT Mobile App": "TWINT",
   "NFC fähige Kreditkarten": "Contactless credit cards",

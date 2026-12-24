@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { Check, ChevronDown, MapPin } from "lucide-react";
-import { DietIcon } from "./DietMark";
+import { AllergenChips } from "./AllergenChips";
+import { DietChoice } from "./DietChoice";
 import { PriceSlider } from "./PriceSlider";
-import { Segmented } from "./Segmented";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { useI18n } from "@/hooks/useI18n";
-import { allergenName } from "@/lib/mensaWords";
-import type { Messages } from "@/lib/i18n";
-import { DIETS, type Filters, type PriceRole } from "@/lib/menu";
-import { cn } from "@/lib/utils";
+import { type Filters, type PriceRole } from "@/lib/menu";
 
 interface FilterControlsProps {
   filters: Filters;
@@ -20,9 +17,6 @@ interface FilterControlsProps {
   /** the part of the filters that changed */
   onFiltersChange(change: Partial<Filters>): void;
 }
-
-// The icons here are the legend for the marks next to the dish names.
-const dietOptions = (t: Messages) => DIETS.map((diet) => ({ value: diet, label: t.diets[diet], icon: diet === "any" ? null : <DietIcon diet={diet} /> }));
 
 /** The button that opens a menu or panel: the same tinted ground as the other controls, its arrow turns when open. */
 const triggerClass =
@@ -45,11 +39,7 @@ interface AllergenPickerProps {
 
 /** A panel of allergen chips. A dark chip means dishes containing it are left out. */
 function AllergenPicker({ options, avoided, onChange }: AllergenPickerProps) {
-  const { t, lang } = useI18n();
-  // The choice is stored by ETH's own name, so it holds in both languages.
-  const chips = options.map((allergen) => ({ allergen, label: allergenName(allergen, lang) })).sort((a, b) => a.label.localeCompare(b.label, lang));
-  const toggle = (allergen: string) =>
-    onChange(avoided.includes(allergen) ? avoided.filter((a) => a !== allergen) : [...avoided, allergen]);
+  const { t } = useI18n();
 
   return (
     <Popover>
@@ -69,24 +59,8 @@ function AllergenPicker({ options, avoided, onChange }: AllergenPickerProps) {
             </button>
           )}
         </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {chips.map(({ allergen, label }) => {
-            const isAvoided = avoided.includes(allergen);
-            return (
-              <button
-                key={allergen}
-                type="button"
-                aria-pressed={isAvoided}
-                onClick={() => toggle(allergen)}
-                className={cn(
-                  "h-9 rounded-full border px-3.5 text-sm transition-[background-color,color,border-color,transform] [transition-duration:var(--dur-medium)] ease-out active:scale-[0.97]",
-                  isAvoided ? "border-foreground bg-foreground text-background" : "border-input hover:border-foreground/50",
-                )}
-              >
-                {label}
-              </button>
-            );
-          })}
+        <div className="mt-3">
+          <AllergenChips options={options} avoided={avoided} onChange={onChange} />
         </div>
         <p className="mt-4 text-xs text-muted-foreground">{t.allergenNote}</p>
       </PopoverContent>
@@ -153,7 +127,7 @@ export function FilterControls({ filters, role, campuses, allergens, onFiltersCh
   // One row on wide screens, as wide as the ask field above it; on phones diet and price take full rows.
   return (
     <div className="mx-auto grid max-w-4xl grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center lg:flex-nowrap">
-      <Segmented label={t.diet} value={filters.diet} options={dietOptions(t)} onChange={(diet) => onFiltersChange({ diet })} className="col-span-2 lg:shrink-0" />
+      <DietChoice diet={filters.diet} onChange={(diet) => onFiltersChange({ diet })} className="col-span-2 lg:shrink-0" />
 
       {campuses.length > 1 && (
         <CampusPicker campuses={campuses} chosen={campus} onChange={(next) => onFiltersChange({ campuses: next ? [next] : [] })} />

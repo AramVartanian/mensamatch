@@ -1,3 +1,4 @@
+import { AppReminders } from "@/components/AppReminders";
 import { SavedMenuNote } from "@/components/SavedMenuNote";
 import { useParams } from "react-router-dom";
 import { DayMenu } from "@/components/DayMenu";
@@ -30,6 +31,7 @@ function MensaMenu({ mensa }: { mensa: MensaEntry }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <TopBar />
+      <AppReminders menuVersion={menu.dataUpdatedAt} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 sm:px-6 sm:pt-16 lg:px-8">
         <h1 className="text-[clamp(1.75rem,7vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.025em]">{mensa.name}</h1>
         <p className="mt-3 text-muted-foreground">ETH {mensa.campus}</p>

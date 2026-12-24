@@ -87,8 +87,9 @@ describe("the start page from the server", () => {
 
     expect((await get("/en?day=2026-12-23")).root).toContain("Wednesday, 23 December");
     vi.mocked(deps.loadMenu).mockClear();
-    await get("/en?day=2030-01-01");
-    expect(deps.loadMenu).not.toHaveBeenCalled();
+    // It opens on the usual day instead, as with no day in the address.
+    expect((await get("/en?day=2030-01-01")).root).toContain("Tuesday, 22 December");
+    expect(deps.loadMenu).not.toHaveBeenCalledWith("2030-01-01");
   });
 
   it("goes out without the menu when ETH is slow, fails or does not answer", async () => {

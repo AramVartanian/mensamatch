@@ -1,4 +1,4 @@
-import { parseMenu, type MenuResponse } from "./menu";
+import { parseMenu, zurichNow, type MenuResponse } from "./menu";
 
 /**
  * The last menus seen, kept on the device, so the app (and the site) can show them with no connection, in the
@@ -36,10 +36,10 @@ export function readSavedMenu(date: string, store: Storage | null = storage()): 
   }
 }
 
-/** Saves a menu that has ETH's dishes in it, and forgets the ones more than a week older than it. */
+/** Saves a menu that has ETH's dishes in it, and forgets the days more than a week before this one. */
 export function saveMenu(date: string, data: MenuResponse, savedAt: number, store: Storage | null = storage()): void {
   if (!store || !data.sources.eth) return;
-  const oldest = new Date(Date.parse(`${date}T12:00:00Z`) - KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const oldest = new Date(savedAt - KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
   try {
     for (const key of Object.keys(store)) {
       if (key.startsWith(PREFIX) && key.slice(PREFIX.length) < oldest) store.removeItem(key);
@@ -48,4 +48,11 @@ export function saveMenu(date: string, data: MenuResponse, savedAt: number, stor
   } catch {
     // A full storage only means this menu is not there offline later.
   }
+}
+
+/** When a saved menu was loaded: "09:12", or with its day when that was not today. */
+export function savedMenuTime(savedAt: number, today: string, locale: string): string {
+  const isFromToday = zurichNow(new Date(savedAt)).date === today;
+  const day: Intl.DateTimeFormatOptions = isFromToday ? {} : { weekday: "long", day: "numeric", month: "long" };
+  return new Intl.DateTimeFormat(locale, { ...day, hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich" }).format(savedAt);
 }
