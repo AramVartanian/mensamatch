@@ -80,19 +80,19 @@ export function AskBar({ picker, hasFilters, plates, platesLabel, isLoadingPlate
   };
 
   return (
-    <section aria-labelledby="ask-title" className="hero-ground px-5 pb-8 pt-12 text-center text-white sm:px-10 sm:pb-10 sm:pt-20">
+    <section aria-labelledby="ask-title" className="hero-ground px-5 pb-8 pt-12 text-center text-white sm:px-10 sm:pb-10 sm:pt-20 big:px-[16px] big:pb-[32px] big:pt-[40px]">
       {/* The main building, drawn in ink, faint behind everything, standing on the panel's lower edge. */}
       <LineArt art="hg" className="absolute bottom-0 left-1/2 -z-[1] w-[max(36rem,100%)] -translate-x-1/2 translate-y-[24%] text-white/[0.16] sm:w-full" />
         {/* One fixed question, so the heading never reflows when the day changes. */}
-        <h1 id="ask-title" ref={titleRef} tabIndex={-1} className="outline-none mx-auto max-w-3xl text-balance text-[clamp(2.375rem,8vw,4.75rem)] font-medium leading-[1.05] tracking-[-0.025em]">
+        <h1 id="ask-title" ref={titleRef} tabIndex={-1} className="outline-none mx-auto max-w-3xl text-balance text-[clamp(2.375rem,8vw,4.75rem)] big:text-[max(min(2.375rem,13vw),min(8vw,4.75rem))] font-medium leading-[1.05] tracking-[-0.025em]">
           {t.askTitle}
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-pretty text-base text-white/80 sm:text-lg">{t.askLead}</p>
 
         {pickCard ?? (
         <>
-        <form onSubmit={onSubmit} className="arrive relative mx-auto mt-6 max-w-2xl text-left sm:mt-8">
-          <Sparkles className="pointer-events-none absolute left-[1.125rem] top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <form onSubmit={onSubmit} className="arrive relative mx-auto mt-6 max-w-2xl text-left sm:mt-8 big:flex big:flex-col big:gap-[12px]">
+          <Sparkles className="pointer-events-none absolute left-[1.125rem] top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground big:hidden" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -108,13 +108,13 @@ export function AskBar({ picker, hasFilters, plates, platesLabel, isLoadingPlate
             maxLength={MAX_WISH_CHARS}
             enterKeyHint="go"
             autoComplete="off"
-            className="h-14 w-full rounded-full bg-background pl-12 pr-[5.75rem] text-base text-foreground shadow-[0_8px_24px_rgb(0_0_0/0.18)] outline-none transition-shadow [transition-duration:var(--dur-medium)] ease-out placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-white/30 sm:pr-[8.5rem]"
+            className="h-14 w-full rounded-full bg-background pl-12 pr-[5.75rem] text-base text-foreground shadow-[0_8px_24px_rgb(0_0_0/0.18)] outline-none transition-shadow [transition-duration:var(--dur-medium)] ease-out placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-white/30 sm:pr-[8.5rem] big:px-[24px]"
           />
           <button
             type="submit"
             aria-disabled={isAsking}
             aria-label={isAsking ? t.picking : t.pickForMe}
-            className="absolute right-1.5 top-1.5 inline-flex h-11 min-w-[4.75rem] items-center justify-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-[background-color,transform] [transition-duration:var(--dur-fast)] ease-out hover:bg-foreground/85 active:scale-[0.97] aria-disabled:pointer-events-none sm:min-w-[7.5rem]"
+            className="absolute right-1.5 top-1.5 inline-flex h-11 min-w-[4.75rem] items-center justify-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-[background-color,transform] [transition-duration:var(--dur-fast)] ease-out hover:bg-foreground/85 active:scale-[0.97] aria-disabled:pointer-events-none sm:min-w-[7.5rem] big:static"
           >
             {isAsking ? (
               <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />

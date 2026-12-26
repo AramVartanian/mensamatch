@@ -34,6 +34,8 @@ Rules: greys carry a faint cool tint. Selected controls and the primary action a
 - Page heading: `clamp(2rem, 6.4vw, 3.25rem)`, weight 500, line height 1.05, tracking -0.025em.
 - Day heading 1.5rem, mensa name 1.25rem, both weight 500.
 - Body 1rem, secondary text 0.875rem. Nothing smaller than 0.75rem (diet tag, weekday in the day strip).
+- **Text size in the app:** the page follows the iPhone's text size, also while the app is open (`src/lib/textSize.ts`). It scales the base size, so everything set in rem grows with it, up to double. Settings below the standard one keep the design's sizes, so buttons stay easy to hit.
+- **Large text** (1.2 times and up, the `big:` variant): things that sit side by side stack, a dish shows its photo, text and price under each other, and side padding stays at 16px. The top bar and the tab bar stop growing, like the iPhone's own. New sizes go in rem, and anything in a row needs a `big:` version.
 - Prices, counts and times use `.nums` (tabular, lining figures).
 - Headings balance, paragraphs wrap pretty, body lines stay under about 60 characters.
 
@@ -67,6 +69,7 @@ Rules: greys carry a faint cool tint. Selected controls and the primary action a
 - `--dur-fast` 120ms, `--dur-medium` 220ms, `--ease-out` for anything entering.
 - `.arrive` for results and messages, `.reveal` for dish details, `.loading-line` for skeletons.
 - `prefers-reduced-motion` turns all of it off.
+- **Opening the app** (iPhone and iPad only, about one second, on a cold start): the launch screen is the empty black tray on the page's ground. The plate and the knife are set down on it, then the finished logo glides to its place in the header while the page fades in (`--dur-slide`, `--ease-glide`). Taps already reach the page. With reduced motion the logo stands still and fades. Code in `src/launch/`, the still part in `LaunchScreen.storyboard`.
 
 ## States
 Every part has them: skeleton rows while a day loads, a retry message when the menu system does not answer, an empty day that offers the next weekday, filters that match nothing with a clear button, and for the picker: loading, picks, no match, off topic, too many wishes (with the wait), no answer (with retry).

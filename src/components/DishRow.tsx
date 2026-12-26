@@ -64,8 +64,8 @@ function DishPhoto({ url, isOpen, hasOpened, alt }: { url: string | undefined; i
   return (
     <span
       className={cn(
-        "block shrink-0 overflow-hidden rounded-2xl transition-[width,height] [transition-duration:var(--dur-medium)] ease-out",
-        isOpen ? "h-28 w-28 sm:h-44 sm:w-44 sm:rounded-3xl" : "h-[4.5rem] w-[4.5rem] sm:h-24 sm:w-24",
+        "block shrink-0 big:col-span-2 overflow-hidden rounded-2xl transition-[width,height] [transition-duration:var(--dur-medium)] ease-out",
+        isOpen ? "h-28 w-28 sm:h-44 sm:w-44 sm:rounded-3xl big:h-[176px] big:w-[176px]" : "h-[4.5rem] w-[4.5rem] sm:h-24 sm:w-24 big:h-[96px] big:w-[96px]",
         !imageProps && "bg-muted",
       )}
     >
@@ -120,15 +120,17 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
   // The whole row opens and closes the dish: the toggle is the title, and its ::after covers the row. The share
   // button sits above that layer, so it stays its own control.
   return (
-    <li ref={rowRef} className="scroll-mt-40 border-b border-border last:border-b-0">
+    <li ref={rowRef} className="scroll-mt-40 big:scroll-mt-0 border-b border-border last:border-b-0">
       <div
         className={cn(
           "group relative grid w-full items-start gap-x-3 py-3.5 transition-colors duration-150 hover:bg-hover has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-[oklch(var(--ring))] sm:-mx-3 sm:w-[calc(100%+1.5rem)] sm:gap-x-4 sm:rounded-2xl sm:px-3",
+          // With large text everything stacks: the photo, the dish across the full width, then the price.
+          "big:mx-0 big:w-full big:grid-cols-[1fr_auto] big:gap-y-3 big:px-0",
           hasPhotoColumn ? "grid-cols-[auto_1fr_auto_auto]" : "grid-cols-[1fr_auto_auto]",
         )}
       >
         {hasPhotoColumn && <DishPhoto url={meal.image_url} isOpen={isOpen} hasOpened={hasOpened} alt={`${title}, ${meal.location}`} />}
-        <span className="min-w-0">
+        <span className="min-w-0 big:col-span-2">
           <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
             {isPicked && (
               <>
@@ -198,7 +200,7 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
                       type="button"
                       aria-pressed={isFavourite}
                       onClick={() => toggleFavourite(meal)}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors [transition-duration:var(--dur-fast)] hover:bg-tint hover:text-foreground aria-pressed:text-foreground"
+                      className="inline-flex h-10 items-center big:h-auto big:min-h-10 big:py-2 big:text-left justify-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors [transition-duration:var(--dur-fast)] hover:bg-tint hover:text-foreground aria-pressed:text-foreground"
                     >
                       <Heart className={cn("h-4 w-4", isFavourite && "fill-current")} aria-hidden="true" />
                       {isFavourite ? t.favouriteSaved : t.favouriteSave}
@@ -209,7 +211,7 @@ export function DishRow({ meal, role, isPicked, hasPhotoColumn, showAllergens, f
             </span>
           </span>
         </span>
-        <span className="nums text-right font-medium">
+        <span className="nums text-right font-medium big:text-left">
           {price || <span className="text-sm font-normal text-muted-foreground">{t.noPrice}</span>}
           {price && isPer100g(meal) && <span className="block whitespace-nowrap text-xs font-normal text-muted-foreground">{t.pricePer100g}</span>}
         </span>

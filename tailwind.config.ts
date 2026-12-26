@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import animate from "tailwindcss-animate";
+import plugin from "tailwindcss/plugin";
 
 const token = (name: string) => `oklch(var(--${name}) / <alpha-value>)`;
 const pair = (name: string) => ({ DEFAULT: token(name), foreground: token(`${name}-foreground`) });
@@ -47,5 +48,9 @@ export default {
       },
     },
   },
-  plugins: [animate],
+  plugins: [
+    animate,
+    // "big:" applies when the iPhone's text size is set well above the standard one (src/lib/textSize.ts).
+    plugin(({ addVariant }) => addVariant("big", ':root[data-text="large"] &')),
+  ],
 } satisfies Config;

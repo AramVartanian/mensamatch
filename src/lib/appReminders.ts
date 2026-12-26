@@ -27,6 +27,11 @@ export function writeReminderSetting(setting: ReminderSetting): void {
   }
 }
 
+/** Whether iOS lets the app show notifications now, without asking for it. */
+export async function areNotificationsAllowed(): Promise<boolean> {
+  return (await LocalNotifications.checkPermissions()).display === "granted";
+}
+
 /** Asks iOS to allow notifications, once. False when the person said no, now or before. */
 export async function askForNotifications(): Promise<boolean> {
   const current = await LocalNotifications.checkPermissions();

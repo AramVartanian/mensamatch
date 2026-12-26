@@ -50,7 +50,7 @@ function AllergenPicker({ options, avoided, onChange }: AllergenPickerProps) {
         </span>
         <Chevron />
       </PopoverTrigger>
-      <PopoverContent aria-label={t.allergens} align="start" sideOffset={6} className="w-[min(22rem,calc(100vw-2rem))] rounded-3xl p-4 shadow-lg">
+      <PopoverContent aria-label={t.allergens} align="start" sideOffset={6} className="w-[min(22rem,calc(100vw-2rem))] rounded-3xl p-4 shadow-lg big:w-[calc(100vw-32px)] big:p-[20px]">
         <div className="flex items-baseline justify-between gap-4">
           <p className="text-sm font-medium">{t.leaveOut}</p>
           {avoided.length > 0 && (
@@ -92,7 +92,7 @@ function CampusPicker({ campuses, chosen, onChange }: CampusPickerProps) {
         <span className="flex-1 text-left">{chosen ?? t.allCampuses}</span>
         <Chevron />
       </PopoverTrigger>
-      <PopoverContent aria-label={t.campus} align="start" sideOffset={6} className="w-52 rounded-3xl p-1.5 shadow-lg">
+      <PopoverContent aria-label={t.campus} align="start" sideOffset={6} className="w-52 rounded-3xl p-1.5 shadow-lg big:w-[calc(100vw-32px)]">
         {/* Plain buttons that say which one is chosen: a listbox role would promise arrow keys this menu does not have. */}
         <ul>
           {options.map((option) => {
@@ -126,8 +126,8 @@ export function FilterControls({ filters, role, campuses, allergens, onFiltersCh
 
   // One row on wide screens, as wide as the ask field above it; on phones diet and price take full rows.
   return (
-    <div className="mx-auto grid max-w-4xl grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center lg:flex-nowrap">
-      <DietChoice diet={filters.diet} onChange={(diet) => onFiltersChange({ diet })} className="col-span-2 lg:shrink-0" />
+    <div className="mx-auto grid max-w-4xl grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center lg:flex-nowrap big:grid big:w-full big:grid-cols-1">
+      <DietChoice diet={filters.diet} onChange={(diet) => onFiltersChange({ diet })} className="col-span-2 lg:shrink-0 big:col-span-1" />
 
       {campuses.length > 1 && (
         <CampusPicker campuses={campuses} chosen={campus} onChange={(next) => onFiltersChange({ campuses: next ? [next] : [] })} />
@@ -142,7 +142,7 @@ export function FilterControls({ filters, role, campuses, allergens, onFiltersCh
         onChange={(maxPrice) => onFiltersChange({ maxPrice })}
         label={filters.maxPrice === null ? t.anyPrice : t.upTo(filters.maxPrice)}
         ariaLabel={t.highestPrice(t.rolePrices[role])}
-        className="col-span-2 sm:w-64 lg:shrink-0"
+        className="col-span-2 sm:w-64 lg:shrink-0 big:col-span-1 big:w-auto"
       />
     </div>
   );

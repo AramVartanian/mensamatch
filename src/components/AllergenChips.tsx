@@ -27,7 +27,7 @@ export function AllergenChips({ options, avoided, onChange }: AllergenChipsProps
             aria-pressed={isAvoided}
             onClick={() => toggle(allergen)}
             className={cn(
-              "h-9 rounded-full border px-3.5 text-sm transition-[background-color,color,border-color,transform] [transition-duration:var(--dur-medium)] ease-out active:scale-[0.97]",
+              "h-9 rounded-full border px-3.5 text-sm big:h-auto big:min-h-9 big:rounded-[1.125rem] big:py-1.5 big:text-left transition-[background-color,color,border-color,transform] [transition-duration:var(--dur-medium)] ease-out active:scale-[0.97]",
               isAvoided ? "border-foreground bg-foreground text-background" : "border-input hover:border-foreground/50",
             )}
           >

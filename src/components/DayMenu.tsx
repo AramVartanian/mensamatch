@@ -29,7 +29,7 @@ export function DayMenu({ day, today, onSelect }: DayMenuProps) {
       <h2 className="text-2xl font-medium tracking-[-0.015em]">
         <PopoverTrigger
           aria-label={`${longDate(day, t.locale)}, ${t.otherDay}`}
-          className="group -mx-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-left transition-colors hover:bg-hover"
+          className="group -mx-3 inline-flex items-center gap-2 rounded-full px-3 py-1 big:-mx-[12px] big:rounded-2xl big:px-[12px] text-left transition-colors hover:bg-hover"
         >
           {longDate(day, t.locale)}
           <ChevronDown
@@ -44,7 +44,7 @@ export function DayMenu({ day, today, onSelect }: DayMenuProps) {
         onCloseAutoFocus={(event) => {
           if (wasPicked.current) event.preventDefault();
           wasPicked.current = false;
-        }} className="w-[min(31rem,calc(100vw-1rem))] p-2">
+        }} className="w-[min(31rem,calc(100vw-1rem))] p-2 big:w-[calc(100vw-32px)]">
         <p className="flex items-center gap-2 px-2 pb-2 pt-1 text-sm text-muted-foreground">
           <CalendarDays aria-hidden="true" className="h-4 w-4" />
           {t.otherDay}

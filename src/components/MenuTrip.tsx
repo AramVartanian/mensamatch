@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Building2, MessageSquareText, MonitorSmartphone, Server, Sparkles, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { useHasLargeText } from "@/hooks/useHasLargeText";
 import { useI18n } from "@/hooks/useI18n";
 import type { Messages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ function Facts({ chips }: { chips: readonly string[] }) {
   return (
     <ul className="mt-6 space-y-1.5 border-t border-border pt-4 text-sm text-muted-foreground">
       {chips.map((chip) => (
-        <li key={chip}>{/[/{]/.test(chip) ? <code className="font-mono text-[0.8125rem] text-foreground">{chip}</code> : chip}</li>
+        <li key={chip}>{/[/{]/.test(chip) ? <code className="font-mono text-[0.8125rem] text-foreground big:break-words big:[overflow-wrap:anywhere]">{chip}</code> : chip}</li>
       ))}
     </ul>
   );
@@ -114,19 +115,21 @@ function pinScene(root: HTMLElement, stepCount: number) {
 
 /**
  * How it works, told by scrolling: on a laptop the scene pins, a dot rides down a rail of six stations from ETH's
- * kitchen to your pick, and the text beside it changes at each station. Phones, tablets and reduced motion get the
- * same six steps as a list.
+ * kitchen to your pick, and the text beside it changes at each station. Phones, tablets, reduced motion and large text get
+ * the same six steps as a list.
  */
 export function MenuTrip() {
   const { t } = useI18n();
   const { steps } = t.trip;
+  const hasLargeText = useHasLargeText();
   const scope = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
       const media = gsap.matchMedia();
       media.add(PINNED_MEDIA, () => {
-        if (scope.current) pinScene(scope.current, steps.length);
+        // With large text the list is shown instead, at any width.
+        if (scope.current && !hasLargeText) pinScene(scope.current, steps.length);
       });
       media.add(LIST_MEDIA, () => {
         ScrollTrigger.batch(".trip-item", {
@@ -139,7 +142,7 @@ export function MenuTrip() {
       document.fonts?.ready.then(() => ScrollTrigger.refresh()).catch(() => undefined);
       return () => media.revert();
     },
-    { scope, dependencies: [t], revertOnUpdate: true },
+    { scope, dependencies: [t, hasLargeText], revertOnUpdate: true },
   );
 
   return (
@@ -152,7 +155,7 @@ export function MenuTrip() {
       </div>
 
       {/* Laptop: one pinned scene, the text on the left, the rail on the right. Screen readers get the list below instead. */}
-      <div aria-hidden="true" className="trip-scene mt-12 hidden h-[calc(100dvh-10rem)] max-h-[42rem] min-h-[34rem] grid-cols-[1fr_minmax(20rem,26rem)] items-center gap-12 lg:motion-safe:grid">
+      <div aria-hidden="true" className="trip-scene mt-12 hidden h-[calc(100dvh-10rem)] max-h-[42rem] min-h-[34rem] grid-cols-[1fr_minmax(20rem,26rem)] items-center gap-12 lg:motion-safe:grid big:hidden">
         <div className="relative">
           {steps.map((step, index) => (
             <div key={step.title} className={cn("trip-panel", index > 0 && "absolute inset-x-0 top-0")}>
@@ -186,7 +189,7 @@ export function MenuTrip() {
       </div>
 
       {/* Phones, tablets and reduced motion: the same steps as a list along a rail. */}
-      <ol className="relative mt-12 space-y-12 lg:motion-safe:sr-only">
+      <ol className="relative mt-12 space-y-12 lg:motion-safe:sr-only big:not-sr-only big:relative big:mt-12">
         <span aria-hidden="true" className="absolute bottom-0 left-6 top-0 w-px -translate-x-1/2 bg-border" />
         {steps.map((step, index) => {
           const Icon = ICONS[index] ?? Sparkles;

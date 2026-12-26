@@ -27,7 +27,7 @@ interface RowProps {
 function Row({ id, title, lead, more = [], children }: RowProps) {
   const { t } = useI18n();
   return (
-    <section aria-labelledby={id} className="grid scroll-mt-24 gap-4 border-t border-border py-10 sm:py-14 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
+    <section aria-labelledby={id} className="grid scroll-mt-24 gap-4 border-t border-border py-10 sm:py-14 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12 big:grid-cols-1 big:gap-4">
       <h2 id={id} className="text-balance text-[clamp(1.5rem,3vw,2.125rem)] font-medium leading-[1.1] tracking-[-0.025em]">
         {title}
       </h2>
@@ -58,7 +58,7 @@ function Row({ id, title, lead, more = [], children }: RowProps) {
 function EvalStats() {
   const { t } = useI18n();
   return (
-    <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+    <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4 big:grid-cols-2">
       {t.evalStats.map((stat) => (
         <div key={stat.label} className="flex flex-col-reverse justify-end border-t border-border pt-3">
           <dt className="mt-1 text-sm leading-snug text-muted-foreground">{stat.label}</dt>

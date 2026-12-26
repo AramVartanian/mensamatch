@@ -32,7 +32,7 @@ const SiteFooter = () => {
   return (
     <footer className="hero-ground mt-20 rounded-none text-white [view-transition-name:none]">
       <PixelGround />
-      <div className="relative z-10 mx-auto grid max-w-6xl gap-12 px-6 pb-10 pt-16 sm:px-10 sm:pt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:px-16">
+      <div className="relative z-10 mx-auto grid max-w-6xl gap-12 px-6 pb-10 pt-16 big:px-[20px] sm:px-10 sm:pt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16 big:grid-cols-1 lg:px-16">
         <div data-pixel-avoid className="self-start">
           <p className="font-display text-[clamp(2.5rem,6vw,4rem)] font-medium leading-[1.02] tracking-[-0.03em]">{t.signOff}</p>
           <p className="mt-4 max-w-[40ch] text-pretty text-lg text-white/75">{t.footerNote}</p>

@@ -65,7 +65,7 @@ export function MensaSection({ group, role, isToday, minutes, pickedCodes, showA
   const features = (group.meals[0]?.place?.features ?? []).filter((feature) => feature === "terrace" || feature === "takeAway");
 
   return (
-    <section id={anchor} aria-labelledby={`${anchor}-name`} className="scroll-mt-24 lg:scroll-mt-44">
+    <section id={anchor} aria-labelledby={`${anchor}-name`} className="scroll-mt-24 lg:scroll-mt-44 big:scroll-mt-0">
       <h3 id={`${anchor}-name`} className="border-t-2 border-foreground">
         <button
           type="button"

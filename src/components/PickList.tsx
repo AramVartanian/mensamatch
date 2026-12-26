@@ -34,13 +34,13 @@ interface PickCardProps {
   onShow(code: string): void;
 }
 
-const QUIET_BUTTON = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors [transition-duration:var(--dur-fast)]";
+const QUIET_BUTTON = "inline-flex h-11 items-center big:h-auto big:min-h-11 big:py-2 justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors [transition-duration:var(--dur-fast)]";
 
 /** The dish photo on a soft blue plate. Without one, a quiet fork and knife. */
 function PickPhoto({ url }: { url: string | undefined }) {
   const { imageProps } = usePhoto(url, "large");
   return (
-    <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-2xl bg-tint sm:h-40 sm:w-40">
+    <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-2xl bg-tint sm:h-40 sm:w-40 big:h-[128px] big:w-[128px]">
       {imageProps ? (
         <img {...imageProps} alt="" decoding="async" className="h-full w-full object-cover" />
       ) : (
@@ -108,9 +108,9 @@ export function PickCard({ query, picks, role, isToday, minutes, dateLabel, date
 
   return (
     <section aria-labelledby="pick-title" className="pick-card mx-auto mt-6 max-w-2xl rounded-3xl bg-card text-left text-foreground shadow-[0_18px_50px_-20px_rgb(0_0_0/0.55)] sm:mt-8">
-      <div className="pick-card-content p-4 sm:p-6">
+      <div className="pick-card-content p-4 sm:p-6 big:p-[20px]">
         <div className="flex items-start justify-between gap-3">
-          <p className="flex min-w-0 gap-3 pt-1 text-sm text-muted-foreground">
+          <p className="flex min-w-0 gap-3 pt-1 big:flex-col big:gap-0 text-sm text-muted-foreground">
             <span className="truncate">
               {t.pickedFor} <q className="text-foreground">{query}</q>
             </span>
@@ -122,12 +122,12 @@ export function PickCard({ query, picks, role, isToday, minutes, dateLabel, date
         </div>
 
         {/* key: the dish fades in afresh each time the visitor moves on */}
-        <div key={meal.encoded_meal_code} className="arrive mt-2 flex gap-4 sm:gap-6">
+        <div key={meal.encoded_meal_code} className="arrive mt-2 flex gap-4 sm:gap-6 big:flex-col">
           <PickPhoto url={meal.image_url} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex items-baseline justify-between gap-3 big:flex-wrap">
               <h2 id="pick-title" ref={titleRef} tabIndex={-1} className="outline-none text-lg font-medium leading-snug sm:text-xl">{dishTitle(meal.name)}</h2>
-              <p className="nums shrink-0 text-right text-lg font-medium">
+              <p className="nums shrink-0 text-right text-lg font-medium big:text-left">
                 {formatPrice(priceFor(meal, role))}
                 {isPer100g(meal) && <span className="block text-xs font-normal text-muted-foreground">{t.pricePer100g}</span>}
               </p>
@@ -164,7 +164,7 @@ export function PickCard({ query, picks, role, isToday, minutes, dateLabel, date
           <button type="button" onClick={next} className={`${QUIET_BUTTON} bg-tint hover:bg-accent`}>
             {t.notThisOne}
           </button>
-          <div className="ml-auto flex items-center">
+          <div className="ml-auto flex items-center big:ml-0 big:flex-wrap">
             <PickVote vote={votes[code]} onVote={(value) => void vote(value)} />
             <ShareButton meals={picks.map((pick) => pick.meal)} kind="picks" dateLabel={dateLabel} role={role} url={shareUrl} />
           </div>

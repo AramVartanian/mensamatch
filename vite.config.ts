@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "path";
+import { LAUNCH_HTML } from "./src/launch/launchHtml";
 import { SEO_ROUTES, renderPageHtml, sitemapXml } from "./src/lib/seoPages";
 
 // Server-only env vars the API routes read. Vercel provides them in production;
@@ -118,6 +119,13 @@ const SERVER_TYPES = `export function createPageHandler(deps: {
 }): (request: Request) => Promise<Response>;
 `;
 
+/** The app's animated launch screen, in the page itself so it shows before any script runs. The website has none. */
+const launchScreen = (): Plugin => ({
+  name: "launch-screen",
+  apply: () => isAppBuild,
+  transformIndexHtml: (html) => html.replace('<div id="root">', `${LAUNCH_HTML}\n    <div id="root">`),
+});
+
 // After the server build, put the built index.html next to it as a module, so the function has the page shell
 // (with the hashed file names) without reading files at run time.
 const serverTemplate = (): Plugin => ({
@@ -152,7 +160,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     host: "::",
     port: 8080,
   },
-  plugins: [react(), apiDevServer(), earlyHints(), seoPages(), serverTemplate()],
+  plugins: [react(), apiDevServer(), earlyHints(), launchScreen(), seoPages(), serverTemplate()],
   build: isSsrBuild
     ? { copyPublicDir: false }
     : {

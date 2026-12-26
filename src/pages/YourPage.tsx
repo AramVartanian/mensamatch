@@ -49,8 +49,8 @@ interface FavouriteRowProps {
 function FavouriteRow({ dish, isOnToday }: FavouriteRowProps) {
   const { t } = useI18n();
   return (
-    <li className="flex items-center gap-3 border-b border-border py-3 last:border-b-0">
-      <div className="min-w-0 flex-1">
+    <li className="flex items-center gap-3 border-b border-border py-3 big:flex-wrap last:border-b-0">
+      <div className="min-w-0 flex-1 big:basis-full">
         <p className="font-medium">{dish.name}</p>
         <p className="mt-0.5 text-sm text-muted-foreground">{mensaName(dish.location, t.dinner)}</p>
       </div>
@@ -88,8 +88,8 @@ const YourPage = () => {
   return (
     <div className="flex min-h-dvh flex-col">
       <TopBar />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-8 sm:px-6 sm:pt-16">
-        <h1 className="text-[clamp(1.75rem,7vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.025em]">{t.yourPage}</h1>
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-8 sm:px-6 sm:pt-16 big:px-[16px]">
+        <h1 className="text-[clamp(1.75rem,7vw,3.25rem)] big:text-[max(min(1.75rem,12vw),min(7vw,3.25rem))] font-medium leading-[1.05] tracking-[-0.025em]">{t.yourPage}</h1>
         <p className="mt-3 text-muted-foreground">{t.yourPageLead}</p>
 
         <section aria-labelledby={favouritesId} className="mt-10">
@@ -101,9 +101,9 @@ const YourPage = () => {
               ))}
             </ul>
           ) : (
-            <div className="mt-3 rounded-3xl bg-tint p-5">
+            <div className="mt-3 rounded-3xl bg-tint p-5 big:p-[20px]">
               <p className="text-pretty text-muted-foreground">{t.noFavourites}</p>
-              <TransitionLink to="/" className="mt-4 inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+              <TransitionLink to="/" className="mt-4 inline-flex h-11 items-center big:h-auto big:min-h-11 big:py-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
                 {t.seeToday}
               </TransitionLink>
             </div>

@@ -145,7 +145,7 @@ const Index = () => {
           />
         </div>
       )}
-      <main id={MENUS_ID} className="mx-auto w-full max-w-6xl flex-1 scroll-mt-16 px-4 sm:px-6 lg:px-8">
+      <main id={MENUS_ID} className="mx-auto w-full max-w-6xl flex-1 scroll-mt-16 big:scroll-mt-0 px-4 sm:px-6 lg:px-8 big:px-[16px]">
         {!showAsk && (
           <h1 className="pb-8 pt-8 text-[clamp(1.75rem,7vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.025em] sm:pb-10 sm:pt-16">
             {t.headingWithoutPicker}
@@ -153,7 +153,7 @@ const Index = () => {
         )}
 
         {hasMenuOrLoading && (
-          <div className="z-30 -mx-4 bg-background/95 px-4 pt-5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:sticky lg:top-16 lg:-mx-8 lg:px-8">
+          <div className="z-30 -mx-4 bg-background/95 px-4 pt-5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:sticky lg:top-16 lg:-mx-8 lg:px-8 big:static big:-mx-[16px] big:px-[16px]">
             {/* The line under the filters runs the width of the menu, from the mensa list to the allergen switch. */}
             <div className="flex justify-center border-b border-border pb-4">
               <FilterControls
@@ -167,7 +167,7 @@ const Index = () => {
           </div>
         )}
 
-        <div className="pt-8 lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-12">
+        <div className="pt-8 lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-12 big:block">
           {menu.isPending ? <MensaIndexLoading /> : <MensaIndex groups={visible} />}
           <div>
             <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">

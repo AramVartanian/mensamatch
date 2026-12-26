@@ -13,7 +13,7 @@ export function RoleMenu({ role, onChange }: RoleMenuProps) {
   const { t } = useI18n();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="group relative inline-flex items-center gap-1 text-sm font-medium after:absolute after:-inset-x-2 after:-inset-y-3 hover:underline">
+      <DropdownMenuTrigger className="group relative inline-flex items-center gap-1 text-left text-sm font-medium after:absolute after:-inset-x-2 after:-inset-y-3 hover:underline">
         {t.rolePrices[role]} {t.inChf}
         <ChevronDown className="h-3.5 w-3.5 opacity-60 transition-transform [transition-duration:var(--dur-medium)] ease-out group-data-[state=open]:rotate-180" aria-hidden="true" />
       </DropdownMenuTrigger>

@@ -69,7 +69,7 @@ export function SharePreview({ open, onOpenChange, card, message }: SharePreview
     }
   };
 
-  const button = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors [transition-duration:var(--dur-fast)] disabled:opacity-50";
+  const button = "inline-flex h-11 items-center big:h-auto big:min-h-11 big:py-2 justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors [transition-duration:var(--dur-fast)] disabled:opacity-50";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -107,7 +107,7 @@ export function ShareButton({
         type="button"
         onClick={() => void share()}
         className={cn(
-          "inline-flex h-10 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors [transition-duration:var(--dur-fast)] hover:bg-tint hover:text-foreground",
+          "inline-flex h-10 items-center big:h-auto big:min-h-10 big:py-2 big:text-left justify-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors [transition-duration:var(--dur-fast)] hover:bg-tint hover:text-foreground",
           className,
         )}
       >

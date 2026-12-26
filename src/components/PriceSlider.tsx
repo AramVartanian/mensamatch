@@ -22,7 +22,7 @@ export function PriceSlider({ value, onChange, label, ariaLabel, className }: Pr
   const step = value === null ? ANY_STEP : Math.min(Math.max(Math.round(value), PRICE_SLIDER_MIN), PRICE_SLIDER_MAX);
 
   return (
-    <div className={cn("flex h-11 items-center gap-3 rounded-full bg-tint pl-[1.15rem] pr-3 sm:h-10 sm:pr-2.5", className)}>
+    <div className={cn("flex h-11 items-center gap-3 rounded-full bg-tint pl-[1.15rem] pr-3 sm:h-10 sm:pr-2.5 big:h-auto big:flex-col big:items-stretch big:gap-0 big:rounded-[1.375rem] big:px-[1.15rem] big:pt-3", className)}>
       <span className="nums w-[5.75rem] shrink-0 whitespace-nowrap text-sm font-medium" aria-hidden="true">
         {label}
       </span>
@@ -32,7 +32,7 @@ export function PriceSlider({ value, onChange, label, ariaLabel, className }: Pr
         step={1}
         value={[step]}
         onValueChange={([next]) => onChange(next >= ANY_STEP ? null : next)}
-        className="relative flex h-full min-w-[6rem] flex-1 touch-none select-none items-center"
+        className="relative flex h-full min-w-[6rem] flex-1 big:h-11 big:flex-none touch-none select-none items-center"
       >
         <SliderPrimitive.Track className="relative h-1 grow overflow-hidden rounded-full bg-foreground/15">
           <SliderPrimitive.Range className="absolute h-full bg-foreground" />

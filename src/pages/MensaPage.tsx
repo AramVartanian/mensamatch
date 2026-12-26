@@ -32,8 +32,8 @@ function MensaMenu({ mensa }: { mensa: MensaEntry }) {
     <div className="flex min-h-dvh flex-col">
       <TopBar />
       <AppReminders menuVersion={menu.dataUpdatedAt} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 sm:px-6 sm:pt-16 lg:px-8">
-        <h1 className="text-[clamp(1.75rem,7vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.025em]">{mensa.name}</h1>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 sm:px-6 sm:pt-16 lg:px-8 big:px-[16px]">
+        <h1 className="text-[clamp(1.75rem,7vw,3.25rem)] big:text-[max(min(1.75rem,12vw),min(7vw,3.25rem))] font-medium leading-[1.05] tracking-[-0.025em]">{mensa.name}</h1>
         <p className="mt-3 text-muted-foreground">ETH {mensa.campus}</p>
 
         <div className="mb-6 mt-8 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">

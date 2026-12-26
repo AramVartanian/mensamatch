@@ -13,7 +13,7 @@ function scrollToMensa(location: string) {
 export function MensaIndex({ groups }: { groups: readonly MensaGroup[] }) {
   const { t } = useI18n();
   return (
-    <nav aria-label={t.mensasNav} className="sticky top-44 hidden max-h-[calc(100dvh-12rem)] self-start overflow-y-auto pb-4 text-sm lg:block">
+    <nav aria-label={t.mensasNav} className="sticky top-44 hidden max-h-[calc(100dvh-12rem)] self-start overflow-y-auto pb-4 text-sm lg:block big:hidden">
       {campusesOf(groups).map((campus) => (
         <div key={campus} className="mb-5 last:mb-0">
           <p className="mb-1 px-3 font-medium">{campus}</p>

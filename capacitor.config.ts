@@ -9,6 +9,8 @@ const config: CapacitorConfig = {
   appId: "app.mensamatch",
   appName: "MensaMatch",
   webDir: "dist-app",
+  // The page's ground (--background in src/index.css), so nothing flashes white while it starts.
+  backgroundColor: "#f5f8fa",
   ios: {
     // The page draws its own safe areas (viewport-fit=cover).
     contentInset: "never",
