@@ -358,18 +358,14 @@ function isClosedNotice(description: string, title: string): boolean {
   );
 }
 
+/** The key for UZH's menus, ZFV_API_KEY in the Vercel project's environment variables. Empty while UZH is not set up. */
+const zfvApiKey = (): string => process.env.ZFV_API_KEY ?? '';
+
 /**
  * Fetch the current week's UZH menus from the ZFV GraphQL API (from mensa-zh).
  * Returns null if the request failed.
  */
-async function fetchUZHWeek(): Promise<any[] | null> {
-  // The ZFV API needs a key; set ZFV_API_KEY in the Vercel project's environment variables
-  const apiKey = process.env.ZFV_API_KEY;
-  if (!apiKey) {
-    console.error('[UZH] ZFV_API_KEY is not set, skipping UZH menus');
-    return null;
-  }
-
+async function fetchUZHWeek(apiKey: string): Promise<any[] | null> {
   try {
     // Build GraphQL query for the week
     const dayQuery = `
@@ -597,7 +593,7 @@ function toUiMeal(meal: MealData, date: string) {
 /** ETH answers with a whole week, so looking for the next open day over the holidays asks once per week, not per day. */
 const ethWeek = rememberGood(fetchETHWeek, (rotas) => rotas !== null);
 /** The ZFV API only knows the current week, so there is one answer to remember. */
-const uzhWeek = rememberGood(() => fetchUZHWeek(), (outlets) => outlets !== null);
+const uzhWeek = rememberGood(() => fetchUZHWeek(zfvApiKey()),(outlets) => outlets !== null);
 
 export interface Menu {
   date: string;
@@ -611,12 +607,12 @@ export interface Menu {
 
 /** The menu of one day (YYYY-MM-DD) from every source, deduplicated. */
 export async function loadMenu(date: string): Promise<Menu> {
-  const inCurrentWeek = mondayOf(date) === mondayOf(zurichTodayStr());
+  // The ZFV API only returns the current week. Without a key UZH is not asked, and that is not a failure.
+  const asksUzh = zfvApiKey() !== '' && mondayOf(date) === mondayOf(zurichTodayStr());
   const [ethRotas, ethFacilities, uzhOutlets] = await Promise.all([
     ethWeek(mondayOf(date)),
     fetchETHFacilities(),
-    // The ZFV API only returns the current week
-    inCurrentWeek ? uzhWeek(mondayOf(date)) : Promise.resolve(null),
+    asksUzh ?uzhWeek(mondayOf(date)) : Promise.resolve(null),
   ]);
 
   const ethMeals = parseETHMeals(ethRotas, date, ethFacilities);
@@ -635,7 +631,7 @@ export async function loadMenu(date: string): Promise<Menu> {
     meals: [...unique.values()],
     sources: { eth: ethRotas !== null, uzh: uzhOutlets !== null },
     closed,
-    failed: ethRotas === null || ethFacilities.length === 0 || (inCurrentWeek && uzhOutlets === null),
+    failed: ethRotas === null || ethFacilities.length === 0 || (asksUzh && uzhOutlets === null),
   };
 }
 

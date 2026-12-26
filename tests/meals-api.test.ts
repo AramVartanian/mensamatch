@@ -98,4 +98,18 @@ describe("GET /api/meals", () => {
     expect(names(body)).toEqual(["Ramen"]);
     expect(cache).toContain("s-maxage=300");
   });
+
+  // No UZH system answers in these tests, so with a key set, asking for its menus fails.
+  it.each([
+    ["for an hour while UZH is not set up", "", "s-maxage=3600"],
+    ["only briefly when UZH is set up but does not answer", "test-key", "s-maxage=300"],
+  ])("keeps this week's menu %s", async (_case, key, expected) => {
+    vi.stubEnv("ZFV_API_KEY", key);
+    const mensas = json({ "facility-array": [{ "facility-id": 8, "facility-name": "Clausiusbar" }] });
+    const { get } = await route(json({ "weekly-rota-array": [rota(8, [line("Ramen")])] }), mensas);
+    const { cache, body } = await get("");
+
+    expect(body.sources).toEqual({ eth: true, uzh: false });
+    expect(cache).toContain(expected);
+  });
 });
