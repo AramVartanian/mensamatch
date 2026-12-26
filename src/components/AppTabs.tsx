@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { UserRound, Utensils, type LucideIcon } from "lucide-react";
+import { Settings, Utensils, type LucideIcon } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { TransitionLink } from "@/components/TransitionLink";
 import { useI18n } from "@/hooks/useI18n";
@@ -35,19 +35,19 @@ function Tab({ to, label, icon: Icon, isOpen }: TabProps) {
   );
 }
 
-/** Only in the app: Menus and Your page along the bottom of every page, above the home indicator. Like iOS's own, it stops growing with large text. */
+/** Only in the app: Menus and Settings along the bottom of every page, above the home indicator. Like iOS's own, it stops growing with large text. */
 export function AppTabs() {
   const { t } = useI18n();
   const { rest } = splitLangPath(useLocation().pathname);
   if (!IS_APP) return null;
   return (
     <>
-      {/* Keeps the end of the page clear of the bar. */}
-      <div aria-hidden="true" className="h-[calc(3.5rem+env(safe-area-inset-bottom))] big:h-[calc(68px+env(safe-area-inset-bottom))]" />
+      {/* Keeps the end of the page clear of the bar, with some air above it. */}
+      <div aria-hidden="true" className="h-[calc(6rem+env(safe-area-inset-bottom))] big:h-[calc(108px+env(safe-area-inset-bottom))]" />
       <nav aria-label={t.tabs} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md [view-transition-name:app-tabs]">
         <div className="mx-auto flex max-w-md big:max-w-[448px]">
           <Tab to="/" label={t.menusNav} icon={Utensils} isOpen={rest === "/" || rest.startsWith("/mensa/")} />
-          <Tab to="/you" label={t.yourPage} icon={UserRound} isOpen={rest === "/you"} />
+          <Tab to="/you" label={t.settings} icon={Settings} isOpen={rest === "/you"} />
         </div>
       </nav>
     </>

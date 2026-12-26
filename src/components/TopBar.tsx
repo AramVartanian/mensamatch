@@ -50,7 +50,7 @@ function MenusLink() {
  * Stays at the top while the page scrolls: the page's own ground, slightly see-through, with a hairline once scrolled.
  * Three columns across the whole window: the name on the left, Menus, How it works, Your page, Legi and GitHub in
  * the middle, the language in the right corner. Phones keep the name, the Legi, Your page and the language; the rest is in the footer.
- * In the app, Menus and Your page are in the tab bar (AppTabs) and the language is a setting on Your page.
+ * In the app only the name and the Legi are left: Menus and Settings are in the tab bar (AppTabs), the rest in Settings.
  * With large text the bar stops growing, like the iPhone's own bars, and leaves the room to the page.
  */
 export function TopBar() {
@@ -73,31 +73,31 @@ export function TopBar() {
         isScrolled && "shadow-[0_1px_0_rgb(0_0_0/0.06)]",
       )}
     >
-      <div className="grid h-16 grid-cols-[1fr_auto] items-center gap-2 px-4 big:h-[72px] big:gap-[8px] big:px-[16px] sm:px-6 md:grid-cols-[1fr_auto_1fr]">
+      <div className={cn("grid h-16 grid-cols-[1fr_auto] items-center gap-2 px-4 big:h-[72px] big:gap-[8px] big:px-[16px] sm:px-6", !IS_APP && "md:grid-cols-[1fr_auto_1fr]")}>
         <TransitionLink to="/" className="flex h-11 items-center gap-2.5 justify-self-start rounded-full font-display text-lg font-semibold tracking-[-0.02em] sm:text-[1.375rem] big:h-[44px] big:gap-[12px] big:text-[24px]">
           <Logo className="big:h-[34px] big:w-[34px]" />
           {SITE_NAME}
         </TransitionLink>
 
-        <nav aria-label={SITE_NAME} className="hidden items-center gap-1 md:flex">
-          {!IS_APP && <MenusLink />}
-          <TransitionNavLink to="/how-it-works" className={({ isActive }) => cn(LINK, isActive && "text-foreground")}>
-            {t.techNav}
-          </TransitionNavLink>
-          {!IS_APP && (
+        {!IS_APP && (
+          <nav aria-label={SITE_NAME} className="hidden items-center gap-1 md:flex">
+            <MenusLink />
+            <TransitionNavLink to="/how-it-works" className={({ isActive }) => cn(LINK, isActive && "text-foreground")}>
+              {t.techNav}
+            </TransitionNavLink>
             <TransitionNavLink to="/you" className={({ isActive }) => cn(LINK, isActive && "text-foreground")}>
               {t.yourPage}
             </TransitionNavLink>
-          )}
-          {legi}
-          <OutLink href={CODE_URL} label={`${t.codeOnGitHub}, ${t.opensNewTab}`} className="text-foreground">
-            <GitHubMark className="h-5 w-5" />
-            <span className="hidden lg:inline">GitHub</span>
-          </OutLink>
-        </nav>
+            {legi}
+            <OutLink href={CODE_URL} label={`${t.codeOnGitHub}, ${t.opensNewTab}`} className="text-foreground">
+              <GitHubMark className="h-5 w-5" />
+              <span className="hidden lg:inline">GitHub</span>
+            </OutLink>
+          </nav>
+        )}
 
         <div className="-mr-1 flex items-center gap-1 justify-self-end">
-          <span className="md:hidden">{legi}</span>
+          <span className={cn(!IS_APP && "md:hidden")}>{legi}</span>
           {!IS_APP && (
             <>
               <TransitionNavLink to="/you" aria-label={t.yourPage} className="grid h-11 w-11 place-items-center rounded-full text-foreground/75 transition-colors hover:text-foreground aria-[current=page]:text-foreground md:hidden">

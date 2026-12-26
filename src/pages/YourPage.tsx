@@ -1,5 +1,6 @@
 import { Suspense, lazy, useId, type ReactNode } from "react";
 import { Heart, IdCard } from "lucide-react";
+import { AboutApp } from "@/components/AboutApp";
 import { AllergenChips } from "@/components/AllergenChips";
 import { DietChoice } from "@/components/DietChoice";
 import { Segmented } from "@/components/Segmented";
@@ -67,7 +68,7 @@ function FavouriteRow({ dish, isOnToday }: FavouriteRowProps) {
   );
 }
 
-/** Favourites, the app's lunch reminder and every setting the menus remember, in one place. All of it stays on the device. */
+/** Favourites, the app's lunch reminder and every setting the menus remember, in one place. All of it stays on the device. The app calls it Settings. */
 const YourPage = () => {
   const { t, lang, setLang } = useI18n();
   const now = useZurichNow();
@@ -89,7 +90,7 @@ const YourPage = () => {
     <div className="flex min-h-dvh flex-col">
       <TopBar />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-8 sm:px-6 sm:pt-16 big:px-[16px]">
-        <h1 className="text-[clamp(1.75rem,7vw,3.25rem)] big:text-[max(min(1.75rem,12vw),min(7vw,3.25rem))] font-medium leading-[1.05] tracking-[-0.025em]">{t.yourPage}</h1>
+        <h1 className="text-[clamp(1.75rem,7vw,3.25rem)] big:text-[max(min(1.75rem,12vw),min(7vw,3.25rem))] font-medium leading-[1.05] tracking-[-0.025em]">{IS_APP ? t.settings : t.yourPage}</h1>
         <p className="mt-3 text-muted-foreground">{t.yourPageLead}</p>
 
         <section aria-labelledby={favouritesId} className="mt-10">
@@ -117,7 +118,7 @@ const YourPage = () => {
         )}
 
         <section aria-labelledby={settingsId} className="mt-12">
-          <h2 id={settingsId} className="mb-4 text-xl font-medium tracking-[-0.01em]">{t.settings}</h2>
+          <h2 id={settingsId} className="mb-4 text-xl font-medium tracking-[-0.01em]">{IS_APP ? t.preferences : t.settings}</h2>
           <Setting title={t.prices} note={t.pricesNote}>
             <Segmented label={t.prices} value={role} options={PRICE_ROLES.map((value) => ({ value, label: t.roleShort[value] }))} onChange={(next) => updatePreferences({ role: next })} />
             {role === "student" && (
@@ -145,8 +146,10 @@ const YourPage = () => {
             <Segmented label={t.language} value={lang} options={LANG_OPTIONS} onChange={setLang} />
           </Setting>
         </section>
+
+        {IS_APP && <AboutApp />}
       </main>
-      {!IS_APP && <SiteFooter />}
+      <SiteFooter />
     </div>
   );
 };

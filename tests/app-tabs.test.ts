@@ -15,6 +15,7 @@ vi.mock("../src/lib/site", async (original) => ({
 }));
 
 const { AppTabs } = await import("../src/components/AppTabs");
+const { default: SiteFooter } = await import("../src/components/SiteFooter");
 const { TopBar } = await import("../src/components/TopBar");
 const { I18nProvider } = await import("../src/hooks/useI18n");
 const { default: YourPage } = await import("../src/pages/YourPage");
@@ -40,11 +41,12 @@ describe("the app's tab bar", () => {
     expect(openTab(render("/en/mensa/rice-up", createElement(AppTabs)))).toBe("/en");
   });
 
-  it("marks Your page as open there, in the visitor's language", () => {
+  it("marks Settings as open there, in the visitor's language", () => {
     const html = render("/de/you", createElement(AppTabs));
 
     expect(openTab(html)).toBe("/de/you");
-    expect(html).toContain("Deine Seite");
+    expect(html).toContain("Einstellungen");
+    expect(html).not.toContain("Deine Seite");
   });
 
   it("marks nothing on other pages", () => {
@@ -59,26 +61,56 @@ describe("the app's tab bar", () => {
 });
 
 describe("the top bar", () => {
-  it("leaves Your page and the language to the tab bar in the app", () => {
+  it("leaves Settings, the language and the maker's links to the tab bar and the settings in the app", () => {
     const html = render("/en", createElement(TopBar));
 
     expect(html).not.toContain('href="/en/you"');
     expect(html).not.toContain('aria-label="Language"');
+    expect(html).not.toContain("github.com");
+    expect(html).not.toContain("/how-it-works");
+    expect(html).toContain("eth-card");
   });
 
-  it("keeps both on the website", () => {
+  it("keeps them on the website", () => {
     site.isApp = false;
     const html = render("/en", createElement(TopBar));
 
     expect(html).toContain('href="/en/you"');
     expect(html).toContain('aria-label="Language"');
+    expect(html).toContain("github.com");
   });
 });
 
-describe("Your page", () => {
-  it("ends with the settings in the app, and with the footer on the website", () => {
-    expect(render("/en/you", createElement(YourPage))).not.toContain("<footer");
+describe("the page with favourites and settings", () => {
+  const heading = (html: string) => html.match(/<h1[^>]*>([^<]*)</)?.[1];
+
+  it("is called Settings in the app and ends with a small About part", () => {
+    const html = render("/en/you", createElement(YourPage));
+    const about = html.slice(html.indexOf(">About<"));
+
+    expect(heading(html)).toBe("Settings");
+    expect(html.match(/>Settings</g)).toHaveLength(1);
+    expect(html).not.toContain("<footer");
+    expect(about).toContain("/en/how-it-works");
+    expect(about).toContain("github.com/AramVartanian/mensamatch");
+    expect(about).toContain("Aram Vartanian");
+    expect(about).not.toContain("linkedin.com");
+  });
+
+  it("stays Your page on the website, with the footer and without the About part", () => {
     site.isApp = false;
-    expect(render("/en/you", createElement(YourPage))).toContain("<footer");
+    const html = render("/en/you", createElement(YourPage));
+
+    expect(heading(html)).toBe("Your page");
+    expect(html).toContain("<footer");
+    expect(html).not.toContain(">About<");
+  });
+});
+
+describe("the footer", () => {
+  it("is only on the website", () => {
+    expect(render("/en", createElement(SiteFooter))).toBe("");
+    site.isApp = false;
+    expect(render("/en", createElement(SiteFooter))).toContain("Hi, I&#x27;m Aram.");
   });
 });

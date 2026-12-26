@@ -5,7 +5,7 @@ import { LineArt } from "./LineArt";
 import { PixelGround } from "./PixelGround";
 import { TransitionLink } from "./TransitionLink";
 import { useI18n } from "@/hooks/useI18n";
-import { CODE_URL, LEGI_URL, MAKER_LINKEDIN_URL, MAKER_NAME, MAKER_SITE_URL, SUGGEST_URL } from "@/lib/site";
+import { CODE_URL, IS_APP, LEGI_URL, MAKER_LINKEDIN_URL, MAKER_NAME, MAKER_SITE_URL, SUGGEST_URL } from "@/lib/site";
 
 const PILL_GHOST = "pill gap-2 whitespace-nowrap bg-white/10 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-white/20";
 /** A pill that opens in a new tab. The pill pads its last child, so the hidden "new tab" note sits inside the label. */
@@ -25,10 +25,12 @@ function OutPill({ href, icon, label }: { href: string; icon: ReactNode; label: 
 /**
  * The page closes on the same blue it opens with, running the full width of the window: the sign-off and the two
  * things worth doing next beside what MensaMatch is, the two campuses sketched under them, and a bar along the bottom
- * with the maker's name on the left and the links on the right.
+ * with the maker's name on the left and the links on the right. The app has none: it is for picking lunch, and what is
+ * worth keeping sits at the end of the settings (AboutApp).
  */
 const SiteFooter = () => {
   const { t } = useI18n();
+  if (IS_APP) return null;
   return (
     <footer className="hero-ground mt-20 rounded-none text-white [view-transition-name:none]">
       <PixelGround />
