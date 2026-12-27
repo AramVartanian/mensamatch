@@ -1,7 +1,9 @@
 // Renders the menu pages on the server: the start page and the page of each mensa, in both languages.
+// How it works never changes between releases, so the build writes it to a file with renderStaticPage.
 // Built into build-server/ by `npm run build`; api/page.ts wires in the real menu source.
+import { Writable } from "node:stream";
 import React from "react";
-import { renderToString } from "react-dom/server";
+import { renderToPipeableStream, renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom/server";
 import App, { createQueryClient } from "@/App";
 import { isLang, type Lang } from "@/lib/i18n";
@@ -82,14 +84,42 @@ async function loadDayInTime(deps: PageDeps, now: ZurichNow, requested: string |
   }
 }
 
-function renderApp(location: string, initial: InitialState): string {
-  return renderToString(
-    <React.StrictMode>
-      <StaticRouter location={location}>
-        <App queryClient={createQueryClient(initial)} initial={initial} />
-      </StaticRouter>
-    </React.StrictMode>,
-  );
+const appAt = (location: string, initial: InitialState | null) => (
+  <React.StrictMode>
+    <StaticRouter location={location}>
+      <App queryClient={createQueryClient(initial)} initial={initial} />
+    </StaticRouter>
+  </React.StrictMode>
+);
+
+const renderApp = (location: string, initial: InitialState): string => renderToString(appAt(location, initial));
+
+/** Like renderApp, but waits for pages that load on demand, which renderToString would leave empty. */
+function renderAppWhole(location: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    const collect = new Writable({
+      write(chunk, _encoding, done) {
+        chunks.push(Buffer.from(chunk));
+        done();
+      },
+      final(done) {
+        resolve(Buffer.concat(chunks).toString("utf8"));
+        done();
+      },
+    });
+    const stream = renderToPipeableStream(appAt(location, null), {
+      onAllReady: () => stream.pipe(collect),
+      onShellError: reject,
+      onError: reject,
+    });
+  });
+}
+
+/** The full HTML of a page that needs no menu, with its text in place. The build writes it to a file. */
+export async function renderStaticPage(template: string, lang: Lang, page: string): Promise<string> {
+  const app = await renderAppWhole(`/${lang}${page}`);
+  return renderPageHtml(template, lang, page).replace(EMPTY_ROOT, () => `<div id="root">${app}</div>`);
 }
 
 const html = (body: string, status: number, cacheControl: string): Response =>

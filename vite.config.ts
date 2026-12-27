@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "path";
+import { pathToFileURL } from "node:url";
 import { LAUNCH_HTML } from "./src/launch/launchHtml";
 import { SEO_ROUTES, renderPageHtml, sitemapXml } from "./src/lib/seoPages";
 
@@ -126,8 +127,14 @@ const launchScreen = (): Plugin => ({
   transformIndexHtml: (html) => html.replace('<div id="root">', `${LAUNCH_HTML}\n    <div id="root">`),
 });
 
+/** The part of the server build that this config runs itself. Written out, because the config is checked without the app's JSX settings. */
+interface StaticRenderer {
+  renderStaticPage(template: string, lang: string, page: string): Promise<string>;
+}
+
 // After the server build, put the built index.html next to it as a module, so the function has the page shell
-// (with the hashed file names) without reading files at run time.
+// (with the hashed file names) without reading files at run time. Then fill the static pages with their text, which
+// search engines and visitors get at once instead of after the script has run.
 const serverTemplate = (): Plugin => ({
   name: "server-template",
   apply: (_config, { command, isSsrBuild }) => command === "build" && Boolean(isSsrBuild) && !isAppBuild,
@@ -137,6 +144,12 @@ const serverTemplate = (): Plugin => ({
     await writeFile(path.join(outDir, "template.js"), `export const template = ${JSON.stringify(html)};\n`);
     await writeFile(path.join(outDir, "template.d.ts"), "export const template: string;\n");
     await writeFile(path.join(outDir, "entry-server.d.ts"), SERVER_TYPES);
+
+    const entry = pathToFileURL(path.join(outDir, "entry-server.js")).href;
+    const { renderStaticPage }: StaticRenderer = await import(entry);
+    for (const route of SEO_ROUTES) {
+      if (route.file) await writeFile(path.resolve(__dirname, "dist", route.file), await renderStaticPage(html, route.lang, route.page));
+    }
   },
 });
 

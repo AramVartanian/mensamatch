@@ -3,8 +3,9 @@ import { ETH_LOCATIONS } from "../api/meals";
 import vercelConfig from "../vercel.json";
 import { createMenuCache, rememberGood } from "../server/menu-cache";
 import { MENSAS, mensaByLocation } from "../src/lib/mensas";
+import { MESSAGES } from "../src/lib/i18n";
 import { DEFAULT_PREFERENCES, PREFERENCES_COOKIE, preferencesCookie, preferencesFromCookie, type Preferences } from "../src/lib/preferences";
-import { createPageHandler, type PageDeps } from "../src/ssr/entry-server";
+import { createPageHandler, renderStaticPage, type PageDeps } from "../src/ssr/entry-server";
 
 const TEMPLATE = `<!doctype html><html lang="en"><head><!-- seo:start --><!-- seo:end --></head><body><div id="root"></div></body></html>`;
 /** Tuesday, 22 December 2026, 12:00 in Zurich */
@@ -137,11 +138,79 @@ describe("a mensa page from the server", () => {
     expect(root).toContain("Octavo has no menu on this day");
   });
 
+  const POLYTERRASSE = {
+    name: "Mensa Polyterrasse",
+    campus: "Zentrum",
+    hours: "11:15-14:00",
+    dinnerHours: "17:30-19:30",
+    place: { features: ["terrace"], payments: ["TWINT Mobile App"], building: "MM", floor: "B", address: "Leonhardstrasse 34, 8092 Zürich" },
+  };
+  const closedDay = { ...menuOf([]), closed: [POLYTERRASSE] };
+
+  it("still says where a mensa without a menu is, when it usually serves and how to pay", async () => {
+    const { root } = await setup({ loadMenu: async () => closedDay }).get("/en/mensa/polyterrasse");
+
+    expect(root).toContain("Mensa Polyterrasse has no menu on this day");
+    expect(root).toContain("Leonhardstrasse 34, 8092 Zürich");
+    expect(root).toContain("Building MM, floor B");
+    expect(root).toContain("Usually serves");
+    expect(root).toContain("11:15 to 14:00, dinner 17:30 to 19:30");
+    expect(root).toContain("TWINT");
+    expect(root).toContain("Terrace");
+  });
+
+  it("says it in German on the German page", async () => {
+    const { root } = await setup({ loadMenu: async () => closedDay }).get("/de/mensa/polyterrasse");
+
+    expect(root).toContain("11:15 bis 14:00, Abendessen 17:30 bis 19:30");
+    expect(root).toContain("Gebäude MM, Stock B");
+  });
+
+  it("shows no empty lines when ETH's list of mensas did not arrive", async () => {
+    const closed = [{ name: "Octavo", campus: "Oerlikon", hours: "11:30-13:30", dinnerHours: "" }];
+    const { root } = await setup({ loadMenu: async () => ({ ...menuOf([]), closed }) }).get("/en/mensa/octavo");
+
+    expect(root).toContain("11:30 to 13:30");
+    expect(root).not.toContain("Address");
+    expect(root).not.toContain("Pay with");
+  });
+
+  it("gives the address of a mensa that serves, too", async () => {
+    const meals = [{ ...dish("Rindsragout", "Mensa Polyterrasse"), place: POLYTERRASSE.place }];
+    const { root } = await setup({ loadMenu: async () => menuOf(meals) }).get("/en/mensa/polyterrasse");
+
+    expect(root).toContain("Leonhardstrasse 34, 8092 Zürich");
+    expect(root).not.toContain("Usually serves");
+  });
+
   it.each(["/en/mensa/nope", "/fr", "/en/../secret", "/en/mensa/"])("answers 404 for %s without loading a menu", async (path) => {
     const { deps, get } = setup();
 
     expect((await get(`/api/page?path=${encodeURIComponent(path)}`)).response.status).toBe(404);
     expect(deps.loadMenu).not.toHaveBeenCalled();
+  });
+});
+
+describe("how it works, written at build time", () => {
+  it.each(["en", "de"] as const)("has its whole text in the %s HTML, with nothing left for a script to fill in", async (lang) => {
+    const body = await renderStaticPage(TEMPLATE, lang, "/how-it-works");
+    const text = MESSAGES[lang];
+
+    expect(body).toContain(`<html lang="${lang}">`);
+    expect(body).toMatch(/<h1[^>]*>/);
+    for (const part of [text.techTitle, text.trip.title, text.finishedTitle]) expect(body).toContain(part.replace(/'/g, "&#x27;"));
+    expect(body).not.toContain('<div id="root"></div>');
+    // The page allows no inline scripts, so none may be needed to put the text in place.
+    expect(body).not.toContain("<script");
+    expect(body).not.toContain("<template");
+  });
+
+  it("shows only the first step of the laptop scene until the script takes over", async () => {
+    const body = await renderStaticPage(TEMPLATE, "en", "/how-it-works");
+    const panels = body.match(/class="trip-panel[^"]*"/g) ?? [];
+
+    expect(panels).toHaveLength(MESSAGES.en.trip.steps.length);
+    expect(panels.filter((panel) => !panel.includes("invisible"))).toHaveLength(1);
   });
 });
 

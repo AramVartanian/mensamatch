@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { NavigationType, useNavigationType } from "react-router-dom";
 import { ArrowLeft, ChevronDown, MessageSquarePlus } from "lucide-react";
 import { LineArt } from "@/components/LineArt";
 import { MenuTrip } from "@/components/MenuTrip";
@@ -84,9 +85,14 @@ const Technical = () => {
   const { t } = useI18n();
   const [source, picker, stack] = t.techSections;
 
+  // How the page was first opened; switching the language later does not change it.
+  const navigationType = useNavigationType();
+  const [isOpenedByLink] = useState(navigationType !== NavigationType.Pop);
+
+  // Only when coming from another page: someone already reading while the script loads keeps their place.
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    if (isOpenedByLink) window.scrollTo(0, 0);
+  }, [isOpenedByLink]);
 
   return (
     <div className="flex min-h-dvh flex-col">

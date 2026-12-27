@@ -11,7 +11,9 @@ export const placeSchema = z.object({
   payments: z.array(z.string()).default([]),
   building: z.string().default(""),
   floor: z.string().default(""),
+  address: z.string().default(""),
 });
+export type Place = z.infer<typeof placeSchema>;
 
 export const PRICE_ROLES = ["student", "staff", "extern"] as const;
 export type PriceRole = (typeof PRICE_ROLES)[number];
@@ -55,7 +57,14 @@ const menuResponseSchema = z.object({
   closed: z.array(z.unknown()).max(100).default([]),
 });
 
-const closedMensaSchema = z.object({ name: z.string().min(1).max(80), campus: z.string().max(40) });
+const closedMensaSchema = z.object({
+  name: z.string().min(1).max(80),
+  campus: z.string().max(40),
+  /** usual serving times, "11:15-14:00" */
+  hours: z.string().max(20).default(""),
+  dinnerHours: z.string().max(20).default(""),
+  place: placeSchema.optional().catch(undefined),
+});
 /** A mensa that exists but serves nothing on the shown day. */
 export type ClosedMensa = z.infer<typeof closedMensaSchema>;
 

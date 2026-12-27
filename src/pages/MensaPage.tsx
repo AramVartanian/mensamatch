@@ -3,7 +3,7 @@ import { SavedMenuNote } from "@/components/SavedMenuNote";
 import { useParams } from "react-router-dom";
 import { DayMenu } from "@/components/DayMenu";
 import { DishRow } from "@/components/DishRow";
-import { MensaFacts } from "@/components/MensaSection";
+import { ClosedMensaFacts, MensaFacts } from "@/components/MensaSection";
 import { MenuLoading, MenuMessage } from "@/components/MenuStates";
 import { RoleMenu } from "@/components/RoleMenu";
 import SiteFooter from "@/components/SiteFooter";
@@ -25,6 +25,7 @@ function MensaMenu({ mensa }: { mensa: MensaEntry }) {
   const [{ role, showAllergens }, updatePreferences] = usePreferences();
   // Lunch and the evening service are separate groups of the same mensa.
   const groups = groupByMensa(meals).filter((group) => mensaByLocation(group.location)?.slug === mensa.slug);
+  const closed = menu.data?.closed.find((other) => other.name === mensa.name);
   const shareDay = { date: day, label: longDate(day, t.locale) };
   const hasFailed = (menu.isError && !menu.data) || (menu.isSuccess && !menu.data.sources.eth);
 
@@ -52,7 +53,12 @@ function MensaMenu({ mensa }: { mensa: MensaEntry }) {
             {t.menuFailedBody}
           </MenuMessage>
         )}
-        {menu.isSuccess && !hasFailed && groups.length === 0 && <MenuMessage title={t.mensaHasNoMenu(mensa.name)}>{t.mensaHasNoMenuBody}</MenuMessage>}
+        {menu.isSuccess && !hasFailed && groups.length === 0 && (
+          <>
+            <MenuMessage title={t.mensaHasNoMenu(mensa.name)}>{t.mensaHasNoMenuBody}</MenuMessage>
+            {closed && <ClosedMensaFacts mensa={closed} />}
+          </>
+        )}
 
         <div className="space-y-10">
           {groups.map((group) => {

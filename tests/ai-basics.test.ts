@@ -67,7 +67,7 @@ describe("cleanText", () => {
 
 describe("buildMenuPrompt", () => {
   test("lists the facts ETH publishes about each mensa, and says when there are none", () => {
-    const withPlace = { ...MENU[0], place: { features: ["terrace" as const, "takeAway" as const], payments: ["TWINT mobile app"], building: "MM", floor: "B" } };
+    const withPlace = { ...MENU[0], place: { features: ["terrace" as const, "takeAway" as const], payments: ["TWINT mobile app"], building: "MM", floor: "B", address: "" } };
     const prompt = buildMenuPrompt(DATE, "student", [withPlace, MENU[1]]);
 
     expect(prompt.menu).toContain("place: terrace, take away; pay: TWINT mobile app");

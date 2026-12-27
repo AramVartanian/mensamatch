@@ -7,6 +7,8 @@ export interface EthFacility {
   name: string;
   /** ETH building code, e.g. "HG", "HIL", "OCT" */
   building: string;
+  /** street and number, e.g. "Leonhardstrasse 34"; empty when ETH gives none */
+  street: string;
   /** postcode and town, e.g. "8093 Zürich" */
   town: string;
   /** the floor letter in the building, e.g. "E"; empty when ETH gives none */
@@ -23,9 +25,17 @@ export interface MensaPlace {
   payments: string[];
   building: string;
   floor: string;
+  /** "Leonhardstrasse 34, 8092 Zürich"; empty when ETH gives no street */
+  address: string;
 }
 
-export const placeOf = (facility: EthFacility): MensaPlace => ({ features: facility.features, payments: facility.payments, building: facility.building, floor: facility.floor });
+export const placeOf = (facility: EthFacility): MensaPlace => ({
+  features: facility.features,
+  payments: facility.payments,
+  building: facility.building,
+  floor: facility.floor,
+  address: facility.street ? [facility.street, facility.town].filter(Boolean).join(", ") : "",
+});
 
 export const MENSA_FEATURES = ["terrace", "takeAway", "reservations", "dinner"] as const;
 export type MensaFeature = (typeof MENSA_FEATURES)[number];
@@ -47,6 +57,7 @@ const facilitySchema = z.object({
   "facility-id": z.number().int(),
   "facility-name": z.string().trim().min(1).max(80),
   building: z.string().trim().max(12).optional(),
+  "address-line-2": z.string().max(80).optional(),
   "address-line-3": z.string().trim().max(80).optional(),
   floor: z.string().trim().max(8).optional(),
   "facility-feature-array": z.array(z.unknown()).optional(),
@@ -55,6 +66,9 @@ const facilitySchema = z.object({
 
 const codeSchema = z.object({ code: z.number().int() });
 const paymentSchema = z.object({ desc: z.string().trim().min(1).max(60) });
+
+/** ETH's street names carry invisible break marks and stray spaces ("Stefano- Franscini- Platz"). */
+const cleanStreet = (street: string): string => street.replace(/\u200b/g, "").replace(/\s+/g, " ").replace(/- /g, "-").trim();
 
 /** The features from FEATURE_CODES this place has, in a fixed order; unknown codes and junk are skipped. */
 function featuresOf(raw: readonly unknown[] = []): MensaFeature[] {
@@ -86,6 +100,7 @@ export function parseFacilities(raw: unknown): EthFacility[] {
         facilityId: facility["facility-id"],
         name: facility["facility-name"],
         building: facility.building ?? "",
+        street: cleanStreet(facility["address-line-2"] ?? ""),
         town: facility["address-line-3"] ?? "",
         floor: facility.floor ?? "",
         features: featuresOf(facility["facility-feature-array"]),
@@ -128,14 +143,39 @@ export function locationFor(facilities: readonly EthFacility[], facilityId: numb
 export interface ClosedMensa {
   name: string;
   campus: string;
+  /** when it usually serves lunch, "11:15-14:00" */
+  hours: string;
+  /** when it usually serves dinner; empty for a mensa without an evening service */
+  dinnerHours: string;
+  /** missing when ETH's list of mensas did not arrive */
+  place?: MensaPlace;
+}
+
+interface KnownMensa {
+  name: string;
+  facilityId: number;
+  timeSlug: string;
+  mealTime: string;
+  address: string;
 }
 
 /**
- * The known mensas that serve nothing on a day, so the page can say they exist but are closed.
+ * The known mensas that serve nothing on a day, with the facts that hold on every day,
+ * so the page can say they exist, where they are and when they usually serve.
  * An evening service belongs to its mensa and is not listed on its own.
  */
-export function withoutMenu(known: readonly { name: string; timeSlug: string; address: string }[], serving: ReadonlySet<string>): ClosedMensa[] {
+export function withoutMenu(known: readonly KnownMensa[], serving: ReadonlySet<string>, facilities: readonly EthFacility[] = []): ClosedMensa[] {
   return known
     .filter((location) => location.timeSlug === "lunch" && !serving.has(location.name))
-    .map((location) => ({ name: location.name, campus: location.address.replace(/^ETH\s+/, "") }));
+    .map((location) => {
+      const facility = facilities.find((entry) => entry.facilityId === location.facilityId);
+      const dinner = known.find((entry) => entry.facilityId === location.facilityId && entry.timeSlug === "dinner");
+      return {
+        name: location.name,
+        campus: location.address.replace(/^ETH\s+/, ""),
+        hours: location.mealTime,
+        dinnerHours: dinner?.mealTime ?? "",
+        ...(facility && { place: placeOf(facility) }),
+      };
+    });
 }

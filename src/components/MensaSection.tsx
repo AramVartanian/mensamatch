@@ -4,8 +4,9 @@ import { ChevronDown } from "lucide-react";
 import { DishRow, type ShareDay } from "./DishRow";
 import { TransitionLink } from "./TransitionLink";
 import { DAY_PARAM, mensaByLocation, mensaPath } from "@/lib/mensas";
-import { mensaAnchor, mensaName, parseServingWindow, servingHours, servingLabel, type MensaGroup, type PriceRole } from "@/lib/menu";
+import { mensaAnchor, mensaName, parseServingWindow, servingHours, servingLabel, type ClosedMensa, type MensaGroup, type Place, type PriceRole } from "@/lib/menu";
 import { useI18n } from "@/hooks/useI18n";
+import type { Messages } from "@/lib/i18n";
 import { paymentName } from "@/lib/mensaWords";
 import { cn } from "@/lib/utils";
 
@@ -21,16 +22,22 @@ interface MensaSectionProps {
   focus: { code: string; n: number } | null;
 }
 
+interface PlaceFactsProps {
+  /** what the serving times are called: the day's own, or the usual ones */
+  timesLabel: string;
+  times: string;
+  campus: string;
+  place: Place | undefined;
+}
+
 /** What ETH lists about a mensa: when it serves, where it is, how to pay and what else it offers. Only lines ETH filled in. */
-export function MensaFacts({ group }: { group: MensaGroup }) {
+function PlaceFacts({ timesLabel, times, campus, place }: PlaceFactsProps) {
   const { t, lang } = useI18n();
-  const place = group.meals[0]?.place;
-  const servingWindow = parseServingWindow(group.availability);
-  const hours = servingWindow ? servingHours(servingWindow, t) : group.availability;
   const extras = (place?.features ?? []).map((feature) => t.features[feature]);
   const rows = [
-    { label: t.servingTimes, value: hours },
-    { label: t.where, value: place?.building ? `${t.buildingFloor(place.building, place.floor)}, ${group.campus}` : group.campus },
+    { label: timesLabel, value: times },
+    { label: t.where, value: place?.building ? `${t.buildingFloor(place.building, place.floor)}, ${campus}` : campus },
+    { label: t.address, value: place?.address },
     { label: t.payWith, value: (place?.payments ?? []).map((payment) => paymentName(payment, lang)).join(", ") },
     { label: t.extras, value: extras.join(", ") },
   ].filter((row) => row.value);
@@ -45,6 +52,26 @@ export function MensaFacts({ group }: { group: MensaGroup }) {
       ))}
     </dl>
   );
+}
+
+/** "11:15 to 14:00", or the text as the mensa wrote it when it is not a plain time span. */
+function timesText(published: string, words: Messages): string {
+  const servingWindow = parseServingWindow(published);
+  return servingWindow ? servingHours(servingWindow, words) : published;
+}
+
+/** The facts of a mensa on a day it serves. */
+export function MensaFacts({ group }: { group: MensaGroup }) {
+  const { t } = useI18n();
+  return <PlaceFacts timesLabel={t.servingTimes} times={timesText(group.availability, t)} campus={group.campus} place={group.meals[0]?.place} />;
+}
+
+/** The facts that hold on every day, for a mensa with no menu on the shown one. */
+export function ClosedMensaFacts({ mensa }: { mensa: ClosedMensa }) {
+  const { t } = useI18n();
+  const lunch = timesText(mensa.hours, t);
+  const times = mensa.dinnerHours ? t.lunchAndDinner(lunch, timesText(mensa.dinnerHours, t)) : lunch;
+  return <PlaceFacts timesLabel={t.usualTimes} times={times} campus={mensa.campus} place={mensa.place} />;
 }
 
 /** One mensa: its name, where it is, whether it is serving, and its dishes. Pressing the name opens what ETH lists about it. */

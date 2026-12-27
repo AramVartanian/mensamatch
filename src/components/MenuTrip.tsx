@@ -132,7 +132,9 @@ export function MenuTrip() {
         if (scope.current && !hasLargeText) pinScene(scope.current, steps.length);
       });
       media.add(LIST_MEDIA, () => {
-        ScrollTrigger.batch(".trip-item", {
+        // The text arrives before this script, so steps already on screen stay as they are.
+        const below = gsap.utils.toArray<HTMLElement>(".trip-item").filter((item) => item.getBoundingClientRect().top > window.innerHeight);
+        ScrollTrigger.batch(below, {
           start: "top 88%",
           once: true,
           onEnter: (items) => gsap.fromTo(items, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.08 }),
@@ -154,11 +156,12 @@ export function MenuTrip() {
         <p className="mt-5 max-w-[60ch] text-pretty text-lg leading-relaxed text-muted-foreground">{t.trip.lead}</p>
       </div>
 
-      {/* Laptop: one pinned scene, the text on the left, the rail on the right. Screen readers get the list below instead. */}
+      {/* Laptop: one pinned scene, the text on the left, the rail on the right. Screen readers get the list below instead.
+          Steps after the first start invisible, so they never lie on top of each other before the script takes over. */}
       <div aria-hidden="true" className="trip-scene mt-12 hidden h-[calc(100dvh-10rem)] max-h-[42rem] min-h-[34rem] grid-cols-[1fr_minmax(20rem,26rem)] items-center gap-12 lg:motion-safe:grid big:hidden">
         <div className="relative">
           {steps.map((step, index) => (
-            <div key={step.title} className={cn("trip-panel", index > 0 && "absolute inset-x-0 top-0")}>
+            <div key={step.title} className={cn("trip-panel", index > 0 && "invisible absolute inset-x-0 top-0")}>
               <StepText step={step} index={index} total={steps.length} />
             </div>
           ))}
@@ -178,8 +181,8 @@ export function MenuTrip() {
           <p className="mt-7 flex items-baseline gap-2 border-t border-border pt-5 text-sm">
             <span className="text-muted-foreground">{t.trip.carrying}</span>
             <span className="grid flex-1">
-              {steps.map((step) => (
-                <span key={step.packet} className="trip-packet col-start-1 row-start-1 font-medium">
+              {steps.map((step, index) => (
+                <span key={step.packet} className={cn("trip-packet col-start-1 row-start-1 font-medium", index > 0 && "invisible")}>
                   {step.packet}
                 </span>
               ))}

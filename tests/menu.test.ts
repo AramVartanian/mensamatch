@@ -294,17 +294,17 @@ describe("menu schemas", () => {
       closed: [{ name: "Archimedes", campus: "Zentrum" }, { name: "" }, "junk"],
     });
 
-    expect(menu.closed).toEqual([{ name: "Archimedes", campus: "Zentrum" }]);
+    expect(menu.closed).toEqual([{ name: "Archimedes", campus: "Zentrum", hours: "", dinnerHours: "" }]);
   });
 
   test("closedOn keeps every closed mensa without a campus filter, and only the chosen campuses with one", () => {
     const closed = [
-      { name: "Archimedes", campus: "Zentrum" },
-      { name: "Mendokoro", campus: "Hönggerberg" },
+      { name: "Archimedes", campus: "Zentrum", hours: "", dinnerHours: "" },
+      { name: "Mendokoro", campus: "Hönggerberg", hours: "", dinnerHours: "" },
     ];
 
     expect(closedOn(closed, [])).toEqual(closed);
-    expect(closedOn(closed, ["Hönggerberg"])).toEqual([{ name: "Mendokoro", campus: "Hönggerberg" }]);
+    expect(closedOn(closed, ["Hönggerberg"])).toEqual([{ name: "Mendokoro", campus: "Hönggerberg", hours: "", dinnerHours: "" }]);
   });
 
   test("parseMenu throws when the answer as a whole is not a menu", () => {

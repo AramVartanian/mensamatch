@@ -617,7 +617,7 @@ export async function loadMenu(date: string): Promise<Menu> {
 
   const ethMeals = parseETHMeals(ethRotas, date, ethFacilities);
   const scraped = [...ethMeals, ...parseUZHMeals(uzhOutlets, date)];
-  const closed = ethRotas === null ? [] : withoutMenu(ETH_LOCATIONS, new Set(ethMeals.map(meal => meal.location)));
+  const closed = ethRotas === null ? [] : withoutMenu(ETH_LOCATIONS, new Set(ethMeals.map(meal => meal.location)), ethFacilities);
 
   // Deduplicate by meal code
   const unique = new Map<string, UiMeal>();
