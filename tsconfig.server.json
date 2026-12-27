@@ -17,5 +17,5 @@
     "strict": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["server", "api/recommend.ts", "tests", "evals", "scripts"]
+  "include": ["server", "api/recommend.ts", "api/refresh-menus.ts","tests", "evals", "scripts"]
 }

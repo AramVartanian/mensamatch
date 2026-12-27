@@ -2,6 +2,22 @@
   "regions": [
     "fra1"
   ],
+  "functions": {
+    "api/refresh-menus.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "refresh-menus": {
+      "schedule": "*/30 5-21 * * *",
+      "timezone": "Europe/Zurich",
+      "function": "api/refresh-menus"
+    }
+  },
   "cleanUrls": true,
   "images": {
     "sizes": [

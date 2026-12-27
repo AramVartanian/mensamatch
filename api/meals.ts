@@ -1,13 +1,15 @@
 /**
  * GET /api/meals?date=YYYY-MM-DD
  *
- * Fetches ETH (cookpit API) and UZH (ZFV GraphQL API) menus live for the given date
- * (default: today in Zurich). Responses are cached on Vercel's CDN, so no database is needed.
+ * ETH (cookpit API) and UZH (ZFV GraphQL API) menus for the given date (default: today in Zurich).
+ * ETH's come from a copy that api/refresh-menus.ts saves ahead of time in Vercel's Runtime Cache, so no database is needed.
  * API usage based on fflopsi/mensa-zh (MIT License).
  */
+import { getCache, waitUntil } from "@vercel/functions";
 import { parseEthNutrition, type Nutrition } from "../server/eth-nutrition.js";
 import { isDateInRange } from "../server/date-range.js";
 import { rememberGood } from "../server/menu-cache.js";
+import { createSavedCopy } from "../server/saved-copy.js";
 import { locationFor, parseFacilities, placeOf, type MensaPlace, servingHours, withoutMenu, type ClosedMensa, type EthFacility, type TimeSlug } from "../server/eth-facilities.js";
 
 /** ETH's price-unit-code for a price per 100 g (10 is a portion). */
@@ -135,21 +137,30 @@ const UZH_LOCATIONS: { id: string; name: string; slug: string; categoryPath: str
   { id: "7d9d696f-3c4e-4a2e-9b66-469d5d47eeea", name: "Botanischer Garten", slug: "botanischer-garten", categoryPath: null, mealTime: "08:00-15:30", address: "UZH Other" },
 ];
 
-/** Longest wait for a mensa's own system before the day counts as not loaded. */
+/** Longest wait for UZH's system before the day counts as not loaded. ETH's limits are in server/saved-copy.ts. */
 const UPSTREAM_TIMEOUT_MS = 8_000;
-/** The list of mensas only adds the ones the app does not know, so a menu never waits long for it. */
+/** The list of mensas only adds the ones the app does not know, so a visitor never waits long for it. */
 const FACILITIES_TIMEOUT_MS = 2_000;
+
+/** true when an entry of ETH's list counts on some day of the week that starts on the given Monday */
+function isInWeek(rota: EthJson, monday: string): boolean {
+  if (!rota) return false;
+  const from = String(rota['valid-from'] ?? '').substring(0, 10);
+  const to = String(rota['valid-to'] ?? '').substring(0, 10);
+  return from <= addDays(monday, 6) && (to === '' || to >= monday);
+}
 
 /**
  * Fetch ETH weekly rotas via the cookpit-pub-services API (from mensa-zh).
+ * ETH sends every later week along; only the asked one is kept, so the saved copy stays small.
  * Returns null if the request failed.
  */
-async function fetchETHWeek(monday: string): Promise<any[] | null> {
+async function fetchETHWeek(monday: string, timeoutMs: number): Promise<EthJson[] | null> {
   const url = `https://idapps.ethz.ch/cookpit-pub-services/v1/weeklyrotas?client-id=ethz-wcms&lang=de&rs-first=0&rs-size=500&valid-after=${monday}`;
   console.log(`[ETH] Fetching weekly rotas from: ${url}`);
 
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (!response.ok) {
       console.error(`[ETH] HTTP ${response.status}`);
       return null;
@@ -162,13 +173,58 @@ async function fetchETHWeek(monday: string): Promise<any[] | null> {
       return null;
     }
     console.log(`[ETH] Received ${rotas.length} weekly rotas for week of ${monday}`);
-    return rotas;
+    return rotas.filter((rota) => isInWeek(rota, monday));
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
     console.error(`[ETH] Fetch error:`, errorMsg);
     return null;
   }
 }
+
+/** ETH's own list of mensas, or null when it did not arrive. ETH always has mensas, so an empty list counts as that. */
+async function loadETHFacilities(timeoutMs: number): Promise<EthFacility[] | null> {
+  const url = 'https://idapps.ethz.ch/cookpit-pub-services/v1/facilities?client-id=ethz-wcms&lang=de&rs-first=0&rs-size=100';
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!response.ok) {
+      console.error(`[ETH] Facilities HTTP ${response.status}`);
+      return null;
+    }
+    const facilities = parseFacilities(await response.json());
+    return facilities.length > 0 ? facilities : null;
+  } catch (error) {
+    console.error(`[ETH] Facilities fetch error:`, error instanceof Error ? error.message : String(error));
+    return null;
+  }
+}
+
+/** true when at least one dish is listed. ETH also sends mensas without any, on holidays or when its answer is incomplete. */
+const hasDishes = (rotas: EthJson[]): boolean => JSON.stringify(rotas).includes('"meal":{');
+
+const savedOptions = {
+  // Vercel sets VERCEL. Elsewhere (local work, tests) nothing is saved and ETH is asked directly.
+  store: process.env.VERCEL ? getCache({ namespace: 'mensamatch' }) : null,
+  inBackground: waitUntil,
+  onProblem: (what: string, error?: unknown) => console.error(`[Saved menus] ${what}`, error instanceof Error ? error.message : ''),
+};
+
+// The names carry a version: raise it when the saved shape changes, so a new release never reads an old copy.
+const savedWeeks = createSavedCopy<EthJson[]>({
+  ...savedOptions,
+  name: 'eth-week-v1',
+  load: fetchETHWeek,
+  isValid: (value): value is EthJson[] => Array.isArray(value),
+  hasContent: hasDishes,
+});
+const FACILITIES_KEY = 'all';
+const savedFacilities = createSavedCopy<EthFacility[]>({
+  ...savedOptions,
+  name: 'eth-mensas-v1',
+  load: (_key, timeoutMs) => loadETHFacilities(timeoutMs),
+  isValid: (value): value is EthFacility[] => Array.isArray(value),
+  hasContent: (facilities) => facilities.length > 0,
+  visitorTimeoutMs: FACILITIES_TIMEOUT_MS,
+});
 
 /** How long ETH's list of mensas is kept in memory. It changes a few times a year at most. */
 const FACILITIES_TTL_MS = 24 * 60 * 60 * 1000;
@@ -180,20 +236,26 @@ let facilitiesCache: { facilities: EthFacility[]; loadedAt: number } | null = nu
  */
 async function fetchETHFacilities(): Promise<EthFacility[]> {
   if (facilitiesCache && Date.now() - facilitiesCache.loadedAt < FACILITIES_TTL_MS) return facilitiesCache.facilities;
-  const url = 'https://idapps.ethz.ch/cookpit-pub-services/v1/facilities?client-id=ethz-wcms&lang=de&rs-first=0&rs-size=100';
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(FACILITIES_TIMEOUT_MS) });
-    if (!response.ok) {
-      console.error(`[ETH] Facilities HTTP ${response.status}`);
-      return facilitiesCache?.facilities ?? [];
-    }
-    const facilities = parseFacilities(await response.json());
-    if (facilities.length > 0) facilitiesCache = { facilities, loadedAt: Date.now() };
-    return facilities;
-  } catch (error) {
-    console.error(`[ETH] Facilities fetch error:`, error instanceof Error ? error.message : String(error));
-    return facilitiesCache?.facilities ?? [];
-  }
+  const facilities = await savedFacilities.get(FACILITIES_KEY);
+  if (!facilities) return facilitiesCache?.facilities ?? [];
+  facilitiesCache = { facilities, loadedAt: Date.now() };
+  return facilities;
+}
+
+/** This week and the next three cover every day a visitor can open ahead (server/date-range.ts). One more, so Monday starts complete. */
+const WEEKS_SAVED = 5;
+
+/** Saves the coming weeks' menus and the list of mensas, one after the other to go easy on ETH. */
+export async function refreshSavedMenus(): Promise<{ saved: number; failed: string[] }> {
+  const thisMonday = mondayOf(zurichTodayStr());
+  const mondays = Array.from({ length: WEEKS_SAVED }, (_, week) => addDays(thisMonday, week * 7));
+  const jobs = [
+    ...mondays.map((monday) => ({ what: `week of ${monday}`, run: () => savedWeeks.refresh(monday) })),
+    { what: 'list of mensas', run: () => savedFacilities.refresh(FACILITIES_KEY) },
+  ];
+  const failed: string[] = [];
+  for (const { what, run } of jobs) if (!(await run())) failed.push(what);
+  return { saved: jobs.length - failed.length, failed };
 }
 
 /** ETH's JSON as it arrives. It has no published shape, so every read below may fail; orNothing catches that. */
@@ -591,7 +653,7 @@ function toUiMeal(meal: MealData, date: string) {
 }
 
 /** ETH answers with a whole week, so looking for the next open day over the holidays asks once per week, not per day. */
-const ethWeek = rememberGood(fetchETHWeek, (rotas) => rotas !== null);
+const ethWeek = rememberGood(savedWeeks.get,(rotas) => rotas !== null);
 /** The ZFV API only knows the current week, so there is one answer to remember. */
 const uzhWeek = rememberGood(() => fetchUZHWeek(zfvApiKey()),(outlets) => outlets !== null);
 
@@ -638,7 +700,7 @@ export async function loadMenu(date: string): Promise<Menu> {
 /** How long the CDN may share an answer. Without ETH's menus only a moment, so "Try again" really tries again. */
 function cacheControl(hasEth: boolean, failed: boolean): string {
   if (!hasEth) return 'public, s-maxage=15';
-  return failed ? 'public, s-maxage=300, stale-while-revalidate=600' : 'public, s-maxage=3600, stale-while-revalidate=600';
+  return failed ? 'public, s-maxage=300, stale-while-revalidate=600' : 'public, s-maxage=1800, stale-while-revalidate=600';
 }
 
 export async function GET(request: Request): Promise<Response> {

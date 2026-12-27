@@ -101,7 +101,7 @@ describe("GET /api/meals", () => {
 
   // No UZH system answers in these tests, so with a key set, asking for its menus fails.
   it.each([
-    ["for an hour while UZH is not set up", "", "s-maxage=3600"],
+    ["for half an hour while UZH is not set up", "", "s-maxage=1800"],
     ["only briefly when UZH is set up but does not answer", "test-key", "s-maxage=300"],
   ])("keeps this week's menu %s", async (_case, key, expected) => {
     vi.stubEnv("ZFV_API_KEY", key);
